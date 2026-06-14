@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branday — Client Request Workflow v3.2</title>
+<link rel="stylesheet" href="branday-sop.css">
+<style>
+  body{ min-height:100vh; }
+  /* Top bar (matches Playbook) */
+  .topbar{ position:sticky; top:0; z-index:60; height:60px; display:flex; align-items:center; justify-content:space-between;
+    gap:16px; padding:0 28px; background:color-mix(in srgb,var(--color-light) 88%,transparent); backdrop-filter:saturate(1.4) blur(14px);
+    border-bottom:1px solid var(--border); }
+  .tb-brand{ display:flex; align-items:center; gap:11px; }
+  .tb-brand img{ height:24px; }
+  .tb-brand .t{ font-size:13px; font-weight:700; color:var(--fg); }
+  .tb-brand .t span{ color:var(--fg-muted); font-weight:500; }
+  .tf-row{ display:flex; gap:4px; background:#fff; border:1px solid var(--border); border-radius:var(--radius-pill); padding:3px; }
+  .tf{ font-family:var(--font-sans); font-size:12px; font-weight:700; cursor:pointer; border:none; background:transparent;
+    color:var(--fg-muted); padding:6px 12px; border-radius:var(--radius-pill); display:flex; align-items:center; gap:6px; transition:all var(--dur) var(--ease); }
+  .tf .dot{ width:8px; height:8px; border-radius:50%; }
+  .tf[data-tf="all"] .dot{ background:linear-gradient(90deg,#FFC300,#FF00E5); }
+  .tf[data-tf="std"] .dot{ background:var(--track-std); }
+  .tf[data-tf="dot"] .dot{ background:var(--track-dot); }
+  .tf.active{ background:var(--color-dark); color:var(--color-light); }
+
+  .head{ max-width:1240px; margin:0 auto; padding:34px 32px 8px; }
+  .head .eyebrow{ color:var(--color-ooorange); }
+  .head h1{ font-family:var(--font-sans); font-weight:700; font-size:clamp(32px,4.6vw,52px); letter-spacing:var(--tracking-tight);
+    line-height:1.0; margin:10px 0 4px; }
+  .head .tagline{ font-family:var(--font-cond); color:var(--color-ooorange); font-size:14px; }
+  .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; }
+  .lg{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--fg-muted); font-weight:500; }
+  .lg .sw{ width:14px; height:14px; border-radius:4px; flex-shrink:0; }
+
+  .canvas{ max-width:1240px; margin:0 auto; padding:18px 32px 80px; }
+
+  .phase{ margin-top:26px; }
+  .phase-label{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .phase-label .pl-t{ font-family:var(--font-sans); font-weight:700; font-size:15px; }
+  .phase-label .line{ flex:1; height:2px; background:var(--gradient-spectrum-h); border-radius:2px; opacity:.85; }
+
+  .flow{ display:flex; align-items:stretch; gap:8px; flex-wrap:nowrap; overflow-x:auto; padding:13px 0 8px; }
+  .flow::-webkit-scrollbar{ height:7px; } .flow::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:4px; }
+
+  .fnode{ position:relative; flex:1 0 150px; min-width:150px; text-align:left; cursor:pointer; background:var(--surface);
+    border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 15px 13px; font-family:var(--font-sans);
+    box-shadow:var(--shadow-1); transition:border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); display:flex; flex-direction:column; gap:3px; }
+  .fnode::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:var(--radius-md) 0 0 var(--radius-md); background:var(--track-both); }
+  .fnode.t-std::before{ background:var(--track-std); }
+  .fnode.t-dot::before{ background:var(--track-dot); }
+  .fnode:hover{ border-color:var(--border-strong); box-shadow:var(--shadow-2); }
+  .fnode .fn-n{ font-family:var(--font-mono); font-size:11px; color:var(--fg-subtle); }
+  .fnode .fn-t{ font-size:15px; font-weight:700; line-height:1.15; }
+  .fnode .fn-o{ font-size:11.5px; color:var(--fg-muted); }
+  .fnode .fn-sla{ margin-top:5px; font-size:11px; font-weight:700; color:#9c6a00; background:var(--surface-warm);
+    border-radius:6px; padding:2px 7px; display:inline-block; width:max-content; }
+  .fnode .gate-tag{ position:absolute; top:-9px; left:14px; font-size:9.5px; padding:2px 7px; }
+  .fnode.gate{ padding-top:18px; }
+  .fnode.bypass{ background:repeating-linear-gradient(135deg,#fff,#fff 8px,#faf6ee 8px,#faf6ee 16px); border-style:dashed; box-shadow:none; cursor:default; }
+  .fnode.bypass .fn-t,.fnode.bypass .fn-o{ color:var(--fg-subtle); }
+  .fnode.bypass .bp{ position:absolute; top:-9px; left:14px; font-size:9.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    color:#fff; background:var(--color-grey-500); padding:2px 7px; border-radius:5px; }
+
+  .arrow{ display:flex; align-items:center; flex-shrink:0; color:var(--fg-subtle); }
+  .arrow svg{ width:22px; height:22px; }
+
+  /* decision diamond */
+  .decision{ flex:0 0 auto; align-self:center; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; }
+  .diamond{ width:56px; height:56px; background:var(--color-sunny); transform:rotate(45deg); border-radius:8px; display:flex;
+    align-items:center; justify-content:center; }
+  .diamond span{ transform:rotate(-45deg); font-size:9.5px; font-weight:700; text-align:center; color:#5e4500; line-height:1.05; }
+  .decision .dl{ font-size:10px; color:var(--fg-muted); }
+
+  /* split */
+  .split{ display:grid; grid-template-columns:140px 1fr; gap:0 18px; align-items:stretch; }
+  .lane-label{ display:flex; flex-direction:column; justify-content:center; gap:6px; padding:14px 0; }
+  .lane-label .lh{ font-family:var(--font-cond); font-weight:700; font-size:14px; line-height:1.05; }
+  .lane-label .pill{ width:max-content; }
+  .lane-std{ border-left:3px solid var(--track-std); padding-left:16px; }
+  .lane-dot{ border-left:3px solid var(--track-dot); padding-left:16px; margin-top:12px; }
+  .lane-row{ display:flex; align-items:center; gap:8px; flex-wrap:nowrap; overflow-x:auto; padding:15px 0 10px; }
+
+  .loop{ display:flex; align-items:center; gap:6px; flex-shrink:0; color:var(--color-ooorange); font-size:11px; font-weight:600; line-height:1.3; padding:0 4px; }
+  .loop svg{ width:14px; height:14px; }
+
+  .esc{ margin-top:30px; border:1px solid color-mix(in srgb,var(--color-funsia) 26%,transparent); background:color-mix(in srgb,var(--color-funsia) 5%,#fff);
+    border-radius:var(--radius-md); padding:16px 18px; }
+  .esc .callout-k{ color:var(--color-funsia); display:block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin-bottom:8px; }
+  .esc .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .esc .chip{ font-size:12px; background:#fff; border:1px solid var(--border); border-radius:var(--radius-pill); padding:5px 11px; }
+
+  /* dim by track filter */
+  body.f-dot .t-std-only{ opacity:.32; }
+  body.f-std .t-dot-only{ opacity:.32; }
+
+  /* Detail panel */
+  .scrim{ position:fixed; inset:0; background:rgba(30,30,30,.42); z-index:80; opacity:0; pointer-events:none; transition:opacity var(--dur) var(--ease); }
+  .scrim.open{ opacity:1; pointer-events:auto; }
+  .panel{ position:fixed; top:0; right:0; bottom:0; width:400px; max-width:90vw; background:var(--color-dark); color:var(--color-light);
+    z-index:81; transform:translateX(100%); transition:transform 340ms var(--ease); display:flex; flex-direction:column; }
+  .panel.open{ transform:translateX(0); }
+  .ph{ padding:22px 22px 16px; border-bottom:1px solid var(--hairline-on-dark); position:relative; }
+  .ph .step{ font-family:var(--font-mono); font-size:12px; color:var(--color-sunny); }
+  .ph h2{ font-family:var(--font-sans); font-weight:700; font-size:24px; margin:3px 0 8px; letter-spacing:-.01em; }
+  .ph .x{ position:absolute; top:18px; right:18px; width:30px; height:30px; border-radius:8px; border:none; background:var(--hairline-on-dark);
+    color:#fff; cursor:pointer; font-size:14px; }
+  .ph .x:hover{ background:var(--color-sunny); color:var(--color-dark); }
+  .pbody{ flex:1; overflow-y:auto; padding:18px 22px 32px; display:flex; flex-direction:column; gap:14px; }
+  .pbody::-webkit-scrollbar{ width:5px; } .pbody::-webkit-scrollbar-thumb{ background:var(--hairline-on-dark); border-radius:3px; }
+  .dk{ font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--color-sunny); margin-bottom:4px; }
+  .dv{ font-size:13.5px; color:color-mix(in srgb,var(--color-light) 86%,transparent); line-height:1.5; }
+  .psla{ background:var(--hairline-on-dark); border-radius:10px; padding:12px 14px; }
+  .psla .big{ font-family:var(--font-sans); font-weight:700; font-size:20px; color:var(--color-sunny); }
+  .pbody ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+  .pbody ul li{ position:relative; padding-left:18px; font-size:13px; color:color-mix(in srgb,var(--color-light) 84%,transparent); line-height:1.45; }
+  .pbody ul li::before{ content:""; position:absolute; left:2px; top:7px; width:6px; height:6px; border-radius:2px; background:var(--color-sunny); transform:rotate(45deg); }
+  .prule{ background:color-mix(in srgb,var(--color-funsia) 16%,transparent); border-left:3px solid var(--color-funsia); border-radius:0 8px 8px 0; padding:10px 12px; font-size:13px; line-height:1.5; }
+  .prule b{ display:block; color:var(--color-funsia); font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
+  .pout{ font-size:12.5px; padding:8px 11px; border-radius:8px; display:flex; gap:8px; }
+  .pout.ok{ background:color-mix(in srgb,var(--color-sunny) 16%,transparent); } .pout.ok .m{ color:var(--color-sunny); font-weight:700; }
+  .pout.rev{ background:color-mix(in srgb,var(--color-ooorange) 18%,transparent); } .pout.rev .m{ color:var(--color-ooorange); font-weight:700; }
+  .hint{ font-size:12px; color:var(--fg-muted); margin-left:auto; }
+
+  footer{ max-width:1240px; margin:0 auto; padding:0 32px 50px; display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between;
+    font-size:12px; color:var(--fg-muted); }
+  footer a{ color:var(--color-ooorange); text-decoration:none; font-weight:700; }
+  @media print{ .topbar,.scrim,.panel{ display:none; } .flow,.lane-row{ overflow:visible; } }
+  @media (max-width:720px){ .split{ grid-template-columns:1fr; } .lane-label{ flex-direction:row; align-items:center; padding:6px 0; } }
+</style>
+</head>
+<body class="f-all">
+
+<header class="topbar">
+  <div class="tb-brand"><img src="assets/logo-branday-dark.svg" alt="branday"><span class="t">Client Request Workflow <span>· v3.2</span></span></div>
+  <div class="tf-row">
+    <button class="tf active" data-tf="all"><span class="dot"></span>All</button>
+    <button class="tf" data-tf="std"><span class="dot"></span>Standard</button>
+    <button class="tf" data-tf="dot"><span class="dot"></span>Design-only</button>
+  </div>
+</header>
+
+<div class="head">
+  <div class="eyebrow">Branday operations · standard operating procedure</div>
+  <h1>Client request workflow</h1>
+  <div class="tagline">make sparks happen</div>
+  <div class="legend">
+    <div class="lg"><span class="sw" style="background:var(--color-dark)"></span>Process step · both tracks</div>
+    <div class="lg"><span class="sw" style="background:var(--color-sunny)"></span>Standard track</div>
+    <div class="lg"><span class="sw" style="background:var(--color-ooorange)"></span>Design-only track</div>
+    <div class="lg"><span class="sw" style="background:var(--color-funsia)"></span>Mandatory / hard gate</div>
+    <div class="lg"><span class="sw" style="background:repeating-linear-gradient(135deg,#fff,#fff 4px,#e9e2d6 4px,#e9e2d6 8px);border:1px solid var(--border)"></span>Bypassed on design-only</div>
+    <div class="hint">Click any step for full detail · Esc to close</div>
+  </div>
+</div>
+
+<div class="canvas">
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-label"><span class="pill pill-both">Both tracks</span><span class="pl-t">Intake to QA / QC</span><span class="line"></span></div>
+    <div class="flow" id="flow1"></div>
+  </div>
+
+  <!-- SPLIT -->
+  <div class="phase">
+    <div class="phase-label"><span class="pl-t">After step 7 the track splits</span><span class="line"></span></div>
+    <div class="split">
+      <div class="lane-label">
+        <span class="lh">Standard<br>track</span><span class="pill pill-std">Web / technical</span>
+      </div>
+      <div class="lane-std"><div class="lane-row" id="laneStd"></div></div>
+
+      <div class="lane-label">
+        <span class="lh">Design-only<br>track</span><span class="pill pill-dot">No web build</span>
+      </div>
+      <div class="lane-dot"><div class="lane-row" id="laneDot"></div></div>
+    </div>
+  </div>
+
+  <!-- CONVERGE -->
+  <div class="phase">
+    <div class="phase-label"><span class="pill pill-both">Both tracks converge</span><span class="pl-t">Delivery & close</span><span class="line"></span></div>
+    <div class="flow" id="flow3"></div>
+  </div>
+
+  <!-- ESCALATION -->
+  <div class="esc">
+    <span class="callout-k">Escalation triggers</span>
+    <div class="chips">
+      <span class="chip">3rd revision cycle</span>
+      <span class="chip">SLA breached</span>
+      <span class="chip">Client unresponsive &gt; 3 days</span>
+      <span class="chip">Work Order refused &gt; 5 days</span>
+      <span class="chip">Scope change mid-task</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>Branday SOP v3.2 · 13 steps · dual track</span>
+  <a href="https://branday.com" target="_blank" rel="noopener">branday.com</a>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel">
+  <div class="ph"><div class="step" id="pStep"></div><h2 id="pTitle"></h2><div id="pTrack"></div><button class="x" id="pClose">✕</button></div>
+  <div class="pbody" id="pBody"></div>
+</aside>
+
+<script src="sop-data.js"></script>
+<script>
+(function(){
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const arrow = '<div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>';
+  const trackClass = t => t==="std" ? "t-std" : t==="dot" ? "t-dot" : "t-both";
+  const node = s => {
+    const cls = "fnode "+trackClass(s.track)+(s.gate?" gate":"");
+    return '<button class="'+cls+'" data-step="'+s.id+'">'
+      + (s.gate?'<span class="gate-tag">'+esc(s.gate.replace("★ ",""))+'</span>':'')
+      + '<span class="fn-n">Step '+String(s.id).padStart(2,"0")+'</span>'
+      + '<span class="fn-t">'+esc(s.title)+'</span>'
+      + '<span class="fn-o">'+esc(s.owner.split(" — ")[0].split(" (")[0])+'</span>'
+      + (s.sla?'<span class="fn-sla">'+esc(s.sla.v)+'</span>':'')
+      + '</button>';
+  };
+  const byId = id => STEPS.find(s=>s.id===id);
+  const joinArrows = html => html.join(arrow);
+
+  // Phase 1: 1→2→3→4→5→6→7
+  document.getElementById("flow1").innerHTML = joinArrows([1,2,3,4,5,6,7].map(i=>node(byId(i))));
+  // Standard lane: 8→9→10→11
+  document.getElementById("laneStd").innerHTML = joinArrows([8,9,10,11].map(i=>node(byId(i))));
+  // Design-only lane: bypass 8 → 9 → bypass 10/11
+  document.getElementById("laneDot").innerHTML =
+    '<div class="fnode bypass" style="flex:0 0 150px"><span class="bp">Bypassed</span><span class="fn-n">Step 08</span><span class="fn-t">Product review</span><span class="fn-o">Not on design-only</span></div>'
+    + arrow + node(byId(9))
+    + arrow + '<div class="fnode bypass" style="flex:0 0 170px"><span class="bp">Bypassed</span><span class="fn-n">Steps 10 & 11</span><span class="fn-t">Production gate & build</span><span class="fn-o">Not on design-only</span></div>';
+  // Converge: 12→13
+  document.getElementById("flow3").innerHTML = joinArrows([12,13].map(i=>node(byId(i))));
+
+  // Track tagging for dimming
+  document.querySelectorAll('.lane-std, .lane-dot').forEach(()=>{});
+  document.querySelector('.lane-std').closest('.split').querySelector('.lane-std').classList.add('t-std-only');
+  // mark whole standard lane + its label
+  [document.querySelector('.lane-std'), document.querySelectorAll('.lane-label')[0]].forEach(e=>e.classList.add('t-std-only'));
+  [document.querySelector('.lane-dot'), document.querySelectorAll('.lane-label')[1]].forEach(e=>e.classList.add('t-dot-only'));
+
+  // Track filter
+  document.querySelectorAll(".tf").forEach(b=> b.addEventListener("click",()=>{
+    document.querySelectorAll(".tf").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.body.classList.remove("f-all","f-std","f-dot");
+    document.body.classList.add("f-"+b.dataset.tf);
+  }));
+
+  // Detail panel
+  const panel=document.getElementById("panel"), scrim=document.getElementById("scrim");
+  const trackPill = t => t==="std"?'<span class="pill pill-std">Standard only</span>':t==="dot"?'<span class="pill pill-dot">Design-only</span>':'<span class="pill pill-both">Both tracks</span>';
+  function open(id){
+    const s=byId(id); if(!s) return;
+    document.getElementById("pStep").textContent = "Step "+String(s.id).padStart(2,"0");
+    document.getElementById("pTitle").textContent = s.title;
+    document.getElementById("pTrack").innerHTML = (s.gate?'<span class="gate-tag" style="margin-right:6px">'+esc(s.gate.replace("★ ",""))+'</span>':'')+trackPill(s.track);
+    let h="";
+    h += '<div><div class="dk">Owner</div><div class="dv">'+esc(s.owner)+'</div></div>';
+    if(s.trigger) h += '<div><div class="dk">Trigger</div><div class="dv">'+esc(s.trigger)+'</div></div>';
+    if(s.extra) h += '<div class="prule" style="background:color-mix(in srgb,var(--color-sunny) 14%,transparent);border-color:var(--color-sunny)"><b style="color:var(--color-sunny)">Note</b>'+esc(s.extra)+'</div>';
+    if(s.sla) h += '<div class="psla"><div class="dk">SLA target</div><span class="big">'+esc(s.sla.v)+'</span><div class="dv" style="margin-top:6px"><b>Starts:</b> '+esc(s.sla.starts)+'<br><b>Pauses:</b> '+esc(s.sla.pauses)+'</div></div>';
+    if(s.rule) h += '<div class="prule"><b>'+esc(s.rule.k)+'</b>'+esc(s.rule.t)+'</div>';
+    (s.cols||[]).forEach(c=>{ h += '<div><div class="dk">'+esc(c.k)+'</div><ul>'+c.items.map(i=>'<li>'+esc(i)+'</li>').join("")+'</ul></div>'; });
+    if(s.out){ h += '<div><div class="dk">Output</div>'+s.out.map(o=>'<div class="pout '+o.c+'"><span class="m">'+(o.c==="ok"?"✓":"↻")+'</span><span>'+esc(o.t)+'</span></div>').join("")+'</div>'; }
+    document.getElementById("pBody").innerHTML = h;
+    document.getElementById("pBody").scrollTop = 0;
+    panel.classList.add("open"); scrim.classList.add("open");
+  }
+  function close(){ panel.classList.remove("open"); scrim.classList.remove("open"); }
+  document.addEventListener("click", e=>{ const n=e.target.closest(".fnode[data-step]"); if(n) open(+n.dataset.step); });
+  document.getElementById("pClose").addEventListener("click", close);
+  scrim.addEventListener("click", close);
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape") close(); });
+})();
+</script>
+</body>
+</html>

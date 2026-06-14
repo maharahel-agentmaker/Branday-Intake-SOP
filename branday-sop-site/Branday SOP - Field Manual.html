@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branday — Asset Request SOP v3.2 · Field Manual</title>
+<link rel="stylesheet" href="branday-sop.css">
+<style>
+/* ── LAYOUT ──────────────────────────────────────────────── */
+body{ display:flex; min-height:100vh; }
+
+/* Sidebar */
+.sidebar{
+  width:280px; flex-shrink:0; background:var(--color-dark); color:var(--color-light);
+  position:sticky; top:0; height:100vh; display:flex; flex-direction:column;
+  border-right:1px solid #000;
+}
+.sb-head{ padding:22px 22px 16px; border-bottom:1px solid var(--hairline-on-dark); }
+.sb-logo{ height:30px; width:auto; display:block; margin-bottom:14px; }
+.sb-doc{ font-size:12.5px; line-height:1.4; color:color-mix(in srgb,var(--color-light) 72%,transparent); }
+.sb-doc b{ color:var(--color-light); font-weight:700; }
+.sb-ver{ display:inline-block; margin-top:8px; font-family:var(--font-mono); font-size:11px;
+  background:var(--color-sunny); color:#5e4500; font-weight:700; padding:2px 8px; border-radius:5px; }
+
+.sb-filter{ padding:14px 18px; border-bottom:1px solid var(--hairline-on-dark); }
+.sb-filter .lbl{ font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; font-weight:700;
+  color:color-mix(in srgb,var(--color-light) 55%,transparent); margin-bottom:8px; }
+.tf-row{ display:flex; gap:5px; }
+.tf{ flex:1; font-family:var(--font-sans); font-size:11.5px; font-weight:700; cursor:pointer;
+  padding:7px 4px; border-radius:7px; border:1px solid var(--hairline-on-dark); background:transparent;
+  color:color-mix(in srgb,var(--color-light) 70%,transparent); transition:all var(--dur) var(--ease);
+  display:flex; flex-direction:column; align-items:center; gap:3px; line-height:1.1; }
+.tf .dot{ width:8px; height:8px; border-radius:50%; }
+.tf[data-tf="all"] .dot{ background:linear-gradient(90deg,#FFC300,#FF00E5); }
+.tf[data-tf="std"] .dot{ background:var(--track-std); }
+.tf[data-tf="dot"] .dot{ background:var(--track-dot); }
+.tf:hover{ color:var(--color-light); border-color:color-mix(in srgb,var(--color-light) 40%,transparent); }
+.tf.active{ background:var(--color-light); color:var(--color-dark); border-color:var(--color-light); }
+
+.sb-nav{ flex:1; overflow-y:auto; padding:12px 10px 24px; }
+.sb-nav::-webkit-scrollbar{ width:5px; }
+.sb-nav::-webkit-scrollbar-thumb{ background:var(--hairline-on-dark); border-radius:3px; }
+.sb-nav a{
+  display:flex; gap:10px; align-items:baseline; text-decoration:none; color:color-mix(in srgb,var(--color-light) 68%,transparent);
+  font-size:13px; padding:7px 12px; border-radius:7px; line-height:1.3; transition:all var(--dur) var(--ease);
+}
+.sb-nav a .ix{ font-family:var(--font-mono); font-size:11px; color:color-mix(in srgb,var(--color-light) 45%,transparent);
+  width:18px; flex-shrink:0; }
+.sb-nav a:hover{ background:var(--hairline-on-dark); color:var(--color-light); }
+.sb-nav a.active{ background:color-mix(in srgb,var(--color-sunny) 18%,transparent); color:var(--color-light); }
+.sb-nav a.active .ix{ color:var(--color-sunny); }
+.sb-foot{ padding:12px 18px; border-top:1px solid var(--hairline-on-dark); display:flex; gap:8px; }
+.sb-btn{ flex:1; font-family:var(--font-sans); font-size:12px; font-weight:700; cursor:pointer;
+  padding:9px; border-radius:8px; border:1px solid var(--hairline-on-dark); background:transparent;
+  color:color-mix(in srgb,var(--color-light) 78%,transparent); transition:all var(--dur) var(--ease); }
+.sb-btn:hover{ background:var(--color-light); color:var(--color-dark); }
+
+/* Main */
+.main{ flex:1; min-width:0; }
+.wrap{ max-width:980px; margin:0 auto; padding:0 40px 120px; }
+
+/* Cover */
+.cover{ position:relative; background:var(--color-dark); color:var(--color-light); overflow:hidden;
+  padding:64px 40px 56px; margin-bottom:0; }
+.cover .rays{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.5; pointer-events:none; }
+.cover .orb{ position:absolute; right:-120px; top:-120px; width:440px; height:440px; border-radius:50%;
+  background:var(--gradient-orb); filter:blur(50px); opacity:.55; pointer-events:none; }
+.cover-inner{ position:relative; max-width:980px; margin:0 auto; }
+.cover .eyebrow{ color:var(--color-sunny); margin-bottom:18px; }
+.cover h1{ font-family:var(--font-sans); font-weight:700; font-size:clamp(38px,5.4vw,68px); line-height:1.0;
+  letter-spacing:var(--tracking-tight); margin:0 0 18px; text-wrap:balance; }
+.cover .flow{ font-size:15px; color:color-mix(in srgb,var(--color-light) 78%,transparent); font-weight:500;
+  display:flex; flex-wrap:wrap; gap:8px 6px; align-items:center; margin-bottom:26px; }
+.cover .flow .arr{ color:var(--color-sunny); }
+.cover-meta{ display:flex; flex-wrap:wrap; gap:26px; padding-top:22px; border-top:1px solid var(--hairline-on-dark); }
+.cover-meta .m .k{ font-size:11px; letter-spacing:.04em; text-transform:uppercase; font-weight:700;
+  color:color-mix(in srgb,var(--color-light) 50%,transparent); margin-bottom:3px; }
+.cover-meta .m .v{ font-size:14.5px; color:var(--color-light); }
+.tagline{ font-family:var(--font-cond); font-size:13px; letter-spacing:.02em; color:var(--color-sunny);
+  margin-top:4px; }
+
+/* Section scaffolding */
+section{ scroll-margin-top:14px; padding-top:40px; }
+.sec-head{ display:flex; align-items:flex-end; gap:16px; margin-bottom:18px;
+  padding-bottom:12px; border-bottom:2px solid var(--color-dark); }
+.sec-letter{ font-family:var(--font-cond); font-weight:700; font-size:40px; line-height:.8;
+  color:var(--color-sunny); -webkit-text-stroke:1px var(--color-dark); }
+.sec-head h2{ font-family:var(--font-sans); font-weight:700; font-size:clamp(26px,3vw,34px);
+  letter-spacing:var(--tracking-tight); margin:0; line-height:1.05; }
+.sec-head .sub{ margin-left:auto; font-size:12.5px; color:var(--fg-muted); text-align:right; max-width:240px; line-height:1.35; }
+h3.subh{ font-size:18px; font-weight:700; margin:26px 0 10px; letter-spacing:-.01em; }
+p{ margin:0 0 12px; max-width:74ch; }
+.lead{ font-size:17px; color:var(--fg); }
+ul.clean{ margin:0 0 14px; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px; }
+ul.clean li{ position:relative; padding-left:22px; font-size:14.5px; line-height:1.5; }
+ul.clean li::before{ content:""; position:absolute; left:4px; top:9px; width:7px; height:7px; border-radius:2px;
+  background:var(--color-sunny); transform:rotate(45deg); }
+ul.clean.sub li::before{ background:var(--color-ooorange); }
+ul.clean li ul{ margin:7px 0 0; }
+
+/* Card */
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-1); }
+.card + .card{ margin-top:14px; }
+
+/* Tables wrapper */
+.tbl-wrap{ border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden; background:var(--surface);
+  box-shadow:var(--shadow-1); }
+.tbl-wrap.scroll{ overflow-x:auto; }
+
+/* Changelog */
+.changelog{ margin:28px 0 0; border:1px solid color-mix(in srgb,var(--color-sunny) 50%,transparent);
+  background:var(--surface-warm); border-radius:var(--radius-md); padding:18px 20px; }
+.changelog h3{ font-size:14px; font-weight:700; margin:0 0 4px; display:flex; align-items:center; gap:9px; }
+.changelog .flag{ cursor:default; }
+.changelog p{ font-size:13px; color:var(--fg-muted); margin:0 0 12px; }
+.changelog ol{ margin:0; padding-left:0; list-style:none; counter-reset:cl; display:grid; gap:8px; }
+.changelog ol li{ counter-increment:cl; position:relative; padding-left:30px; font-size:13.5px; line-height:1.5; }
+.changelog ol li::before{ content:counter(cl); position:absolute; left:0; top:0; width:20px; height:20px;
+  background:var(--color-dark); color:var(--color-light); border-radius:6px; font-family:var(--font-mono);
+  font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.changelog b{ font-weight:700; }
+
+/* ── STEPPER (embedded visual) ───────────────────────────── */
+.stepper{ background:var(--color-dark); border-radius:var(--radius-lg); padding:26px 24px 22px; position:relative; overflow:hidden; }
+.stepper .label{ color:color-mix(in srgb,var(--color-light) 60%,transparent); }
+.step-track{ display:grid; grid-template-columns:repeat(auto-fill,minmax(116px,1fr)); gap:20px 2px; padding-bottom:4px; }
+.step-track::-webkit-scrollbar{ height:6px; }
+.step-track::-webkit-scrollbar-thumb{ background:var(--hairline-on-dark); border-radius:3px; }
+.snode{ position:relative; min-width:0; display:flex; flex-direction:column; align-items:stretch;
+  cursor:pointer; text-decoration:none; padding:0 5px; transition:opacity var(--dur) var(--ease); }
+.snode .bar{ height:5px; border-radius:3px; background:color-mix(in srgb,var(--color-light) 32%,transparent); margin-bottom:9px; }
+.snode.t-std .bar{ background:var(--track-std); }
+.snode.t-dot .bar{ background:var(--track-dot); }
+.snode .n{ font-family:var(--font-mono); font-size:11px; color:color-mix(in srgb,var(--color-light) 55%,transparent); }
+.snode .t{ font-size:12.5px; font-weight:700; color:var(--color-light); line-height:1.15; margin:2px 0 4px; }
+.snode .o{ font-size:10.5px; color:color-mix(in srgb,var(--color-light) 58%,transparent); }
+.snode .g{ display:inline-block; margin-top:5px; font-size:9px; font-weight:700; letter-spacing:.04em;
+  text-transform:uppercase; color:#fff; background:var(--gate); padding:1px 6px; border-radius:4px; }
+.snode:hover .t{ color:var(--color-sunny); }
+.split-note{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--hairline-on-dark); }
+.split-note .sn{ font-size:11.5px; padding:6px 11px; border-radius:8px; font-weight:600; line-height:1.3; }
+.sn-std{ background:color-mix(in srgb,var(--color-sunny) 22%,transparent); color:var(--color-sunny); }
+.sn-dot{ background:color-mix(in srgb,var(--color-ooorange) 22%,transparent); color:var(--color-ooorange); }
+body.f-std .snode.t-dot-only,body.f-dot .snode.t-std{ opacity:.26; }
+body.f-dot .snode.t-std .t{ text-decoration:line-through; }
+
+/* Quick-facts strip */
+.qfacts{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+.qf{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 15px; }
+.qf .v{ font-family:var(--font-sans); font-weight:700; font-size:26px; line-height:1; letter-spacing:-.02em; }
+.qf .k{ font-size:11.5px; color:var(--fg-muted); margin-top:6px; line-height:1.3; }
+.qf .v .text-spectrum{ font-size:26px; }
+
+/* Step cards (detailed process) */
+.step{ border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); margin-bottom:12px;
+  overflow:hidden; box-shadow:var(--shadow-1); }
+.step > summary{ list-style:none; cursor:pointer; padding:15px 18px; display:flex; align-items:center; gap:14px; }
+.step > summary::-webkit-details-marker{ display:none; }
+.step .snum{ font-family:var(--font-cond); font-weight:700; font-size:30px; line-height:.8; color:var(--color-dark);
+  min-width:42px; }
+.step.gate .snum{ color:var(--gate); }
+.step .stitle{ font-size:18px; font-weight:700; letter-spacing:-.01em; }
+.step .sowner{ font-size:12.5px; color:var(--fg-muted); margin-top:2px; }
+.step .smeta{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.step .chev{ width:20px; height:20px; flex-shrink:0; transition:transform var(--dur) var(--ease); color:var(--fg-subtle); }
+.step[open] .chev{ transform:rotate(180deg); }
+.step .sbody{ padding:4px 18px 20px; border-top:1px solid var(--border); }
+.step .sgrid{ display:grid; grid-template-columns:1fr 1fr; gap:18px 24px; margin-top:14px; }
+.step .srow{ margin-bottom:10px; }
+.step .srow .k{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--fg-muted); }
+.step .srow .v{ font-size:14px; margin-top:2px; }
+.sla-chip{ display:inline-flex; align-items:center; gap:8px; background:var(--surface-warm);
+  border:1px solid color-mix(in srgb,var(--color-sunny) 45%,transparent); border-radius:9px; padding:7px 12px; }
+.sla-chip .big{ font-family:var(--font-sans); font-weight:700; font-size:17px; color:var(--color-dark); letter-spacing:-.01em; }
+.sla-chip .meta{ font-size:11px; color:var(--fg-muted); line-height:1.3; }
+.outcome{ display:flex; gap:8px; align-items:flex-start; font-size:13.5px; padding:8px 12px; border-radius:8px; margin-top:6px; }
+.outcome.ok{ background:color-mix(in srgb,var(--color-sunny) 14%,transparent); }
+.outcome.rev{ background:color-mix(in srgb,var(--color-ooorange) 12%,transparent); }
+.outcome .mk{ font-weight:700; flex-shrink:0; }
+.outcome.ok .mk{ color:#8a6500; } .outcome.rev .mk{ color:#b34a00; }
+
+/* SLA cheat sheet */
+.sla-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.sla-card{ border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 16px; background:var(--surface);
+  display:flex; flex-direction:column; gap:6px; }
+.sla-card .top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.sla-card .stage{ font-weight:700; font-size:14.5px; }
+.sla-card .target{ font-family:var(--font-sans); font-weight:700; font-size:16px; color:#9c6a00; white-space:nowrap; }
+.sla-card .cs{ font-size:12px; color:var(--fg-muted); line-height:1.4; }
+.sla-card .cs b{ color:var(--fg); font-weight:700; }
+
+/* Rules */
+.rule{ display:flex; gap:16px; padding:16px 18px; border:1px solid var(--border); border-radius:var(--radius-md);
+  background:var(--surface); margin-bottom:10px; }
+.rule .rn{ font-family:var(--font-cond); font-weight:700; font-size:34px; line-height:.8; color:var(--color-funsia);
+  min-width:46px; }
+.rule .rt{ font-size:16px; font-weight:700; margin-bottom:4px; }
+.rule .rd{ font-size:14px; color:var(--fg); }
+
+/* Appendix form */
+.brief{ border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); overflow:hidden;
+  box-shadow:var(--shadow-2); }
+.brief-head{ background:var(--color-dark); color:var(--color-light); padding:22px 24px; position:relative; overflow:hidden; }
+.brief-head .orb{ position:absolute; right:-80px; top:-90px; width:260px; height:260px; border-radius:50%;
+  background:var(--gradient-orb); filter:blur(46px); opacity:.5; }
+.brief-head h3{ position:relative; font-size:22px; font-weight:700; margin:0; letter-spacing:-.01em; }
+.brief-head p{ position:relative; font-size:13px; color:color-mix(in srgb,var(--color-light) 72%,transparent); margin:6px 0 0; }
+.brief-bar{ display:flex; gap:8px; padding:12px 24px; background:var(--surface-warm); border-bottom:1px solid var(--border);
+  align-items:center; flex-wrap:wrap; }
+.brief-bar .hint{ font-size:12px; color:var(--fg-muted); }
+.brief-bar .spacer{ flex:1; }
+.mini-btn{ font-family:var(--font-sans); font-size:12.5px; font-weight:700; cursor:pointer; padding:8px 14px;
+  border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); color:var(--fg);
+  transition:all var(--dur) var(--ease); }
+.mini-btn:hover{ background:var(--color-dark); color:var(--color-light); border-color:var(--color-dark); }
+.mini-btn.primary{ background:var(--color-sunny); border-color:var(--color-sunny); color:#5e4500; }
+.mini-btn.primary:hover{ background:var(--color-dark); color:var(--color-light); }
+.brief-body{ padding:22px 24px 28px; }
+.brief-tabs{ display:flex; gap:6px; margin-bottom:18px; border-bottom:1px solid var(--border); }
+.brief-tab{ font-family:var(--font-sans); font-size:13.5px; font-weight:700; cursor:pointer; padding:10px 14px;
+  background:none; border:none; color:var(--fg-muted); border-bottom:2.5px solid transparent; margin-bottom:-1px; }
+.brief-tab.active{ color:var(--fg); border-color:var(--color-sunny); }
+.brief-panel{ display:none; } .brief-panel.active{ display:block; }
+.bf-meta{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:18px; }
+.bf{ display:flex; flex-direction:column; gap:5px; margin-bottom:16px; }
+.bf label{ font-size:12.5px; font-weight:700; }
+.bf label .q{ font-weight:400; color:var(--fg-muted); font-size:12px; display:block; margin-top:2px; }
+.bf input[type=text], .bf textarea{ font-family:var(--font-sans); font-size:14px; color:var(--fg);
+  border:1px solid var(--border-strong); border-radius:8px; padding:9px 11px; background:#fff; width:100%; resize:vertical; }
+.bf input[type=text]:focus, .bf textarea:focus{ border-color:var(--color-sunny); }
+.bf textarea{ min-height:64px; line-height:1.5; }
+.bf-num{ display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px;
+  background:var(--color-dark); color:var(--color-light); font-family:var(--font-mono); font-size:11px; font-weight:700;
+  margin-right:8px; }
+.timing-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+
+/* Interactive checklist */
+.cl-progress{ display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+.cl-bar{ flex:1; height:10px; border-radius:999px; background:var(--border); overflow:hidden; }
+.cl-bar span{ display:block; height:100%; width:0; background:var(--gradient-spectrum-h); border-radius:999px; transition:width var(--dur) var(--ease); }
+.cl-count{ font-family:var(--font-sans); font-weight:700; font-size:13.5px; white-space:nowrap; color:var(--fg-muted); }
+.cl-count b{ font-size:18px; color:var(--fg); }
+.cl-reset{ font-size:12px; font-weight:700; color:var(--fg-muted); background:none; border:1px solid var(--border-strong); border-radius:7px; padding:6px 11px; cursor:pointer; transition:all var(--dur) var(--ease); }
+.cl-reset:hover{ background:var(--color-dark); color:#fff; border-color:var(--color-dark); }
+#checklistTable td.clcell{ width:42px; text-align:center; }
+#checklistTable tbody tr{ cursor:pointer; }
+.cl-check{ appearance:none; -webkit-appearance:none; width:20px; height:20px; border:1.5px solid var(--border-strong); border-radius:6px; cursor:pointer; vertical-align:middle; position:relative; background:#fff; transition:all var(--dur) var(--ease); }
+.cl-check:checked,#checklistTable tr.done .cl-check{ background:var(--color-dark); border-color:var(--color-dark); }
+.cl-check:checked::after,#checklistTable tr.done .cl-check::after{ content:"✓"; position:absolute; inset:0; color:var(--color-sunny); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+#checklistTable tr.done td:not(.clcell){ color:var(--fg-subtle); text-decoration:line-through; text-decoration-color:var(--border-strong); }
+
+/* Brief attachments — links + mood board images */
+.attach{ margin:-4px 0 18px; padding:14px 15px; border:1px dashed var(--border-strong); border-radius:12px; background:var(--surface-warm); }
+.attach-sub{ font-size:12px; font-weight:700; margin:12px 0 8px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.attach-sub:first-child{ margin-top:0; }
+.attach-sub span{ font-weight:400; color:var(--fg-muted); font-size:11.5px; }
+.link-row{ display:flex; gap:8px; }
+.link-row input{ flex:1; font-family:var(--font-sans); font-size:13.5px; color:var(--fg); border:1px solid var(--border-strong); border-radius:8px; padding:8px 11px; background:#fff; }
+.link-row input:focus{ border-color:var(--color-sunny); }
+.link-chips{ display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+.chip{ display:inline-flex; align-items:center; gap:8px; max-width:300px; background:#fff; border:1px solid var(--border-strong); border-radius:var(--radius-pill); padding:5px 6px 5px 12px; font-size:12.5px; }
+.chip a{ color:var(--color-ooorange); text-decoration:none; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chip a:hover{ text-decoration:underline; }
+.chip .x{ cursor:pointer; width:18px; height:18px; border-radius:50%; border:none; background:var(--border); color:var(--fg); font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.chip .x:hover{ background:var(--color-dark); color:#fff; }
+.dropzone{ border:1.5px dashed color-mix(in srgb,var(--color-ooorange) 45%,transparent); border-radius:10px; padding:20px; text-align:center; font-size:13px; color:var(--fg-muted); cursor:pointer; background:#fff; transition:all var(--dur) var(--ease); }
+.dropzone:hover,.dropzone.drag{ border-color:var(--color-ooorange); background:color-mix(in srgb,var(--color-ooorange) 7%,#fff); color:var(--fg); }
+.dropzone b{ color:var(--color-ooorange); font-weight:700; }
+.thumb-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); gap:9px; margin-top:11px; }
+.thumb{ position:relative; aspect-ratio:1; border-radius:9px; overflow:hidden; border:1px solid var(--border); background:#fff; }
+.thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.thumb .cap{ position:absolute; left:0; right:0; bottom:0; font-size:9.5px; color:#fff; background:linear-gradient(transparent,rgba(30,30,30,.8)); padding:10px 6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.thumb .x{ position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(30,30,30,.78); color:#fff; cursor:pointer; font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; }
+.thumb .x:hover{ background:var(--color-funsia); }
+
+footer.docfoot{ margin-top:48px; padding-top:20px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap;
+  gap:10px 24px; justify-content:space-between; font-size:12px; color:var(--fg-muted); }
+footer.docfoot a{ color:var(--color-ooorange); text-decoration:none; font-weight:700; }
+
+.note-mini{ font-size:12px; color:var(--fg-muted); font-style:italic; margin-top:6px; }
+
+@media (max-width:880px){
+  body{ flex-direction:column; }
+  .sidebar{ position:static; width:100%; height:auto; flex-direction:row; flex-wrap:wrap; }
+  .sb-nav{ display:none; }
+  .step .sgrid{ grid-template-columns:1fr; } .qfacts{ grid-template-columns:repeat(2,1fr); }
+  .sla-grid{ grid-template-columns:1fr; } .timing-grid{ grid-template-columns:1fr 1fr; } .bf-meta{ grid-template-columns:1fr; }
+}
+@media print{ .sidebar{ display:none; } .step{ break-inside:avoid; } }
+</style>
+</head>
+<body class="f-all">
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <img class="sb-logo" src="assets/logo-branday-white.svg" alt="branday">
+    <div class="sb-doc"><b>Asset Request SOP</b><br>Client request → design → product review → production</div>
+    <span class="sb-ver">v3.2 · 2026</span>
+  </div>
+
+  <div class="sb-filter">
+    <div class="lbl">Track filter</div>
+    <div class="tf-row">
+      <button class="tf active" data-tf="all"><span class="dot"></span>All</button>
+      <button class="tf" data-tf="std"><span class="dot"></span>Standard</button>
+      <button class="tf" data-tf="dot"><span class="dot"></span>Design-only</button>
+    </div>
+  </div>
+
+  <nav class="sb-nav" id="toc">
+    <a href="#cover"><span class="ix">—</span>Overview</a>
+    <a href="#versions"><span class="ix">§</span>Version history</a>
+    <a href="#glance"><span class="ix">★</span>Workflow at a glance</a>
+    <a href="#a"><span class="ix">A</span>Purpose & scope</a>
+    <a href="#b"><span class="ix">B</span>Roles & responsibilities</a>
+    <a href="#c"><span class="ix">C</span>Workflow overview</a>
+    <a href="#d"><span class="ix">D</span>Complexity tiers</a>
+    <a href="#e"><span class="ix">E</span>Detailed process</a>
+    <a href="#f"><span class="ix">F</span>Asana implementation</a>
+    <a href="#g"><span class="ix">G</span>SLA cheat-sheet</a>
+    <a href="#h"><span class="ix">H</span>Core process rules</a>
+    <a href="#i"><span class="ix">I</span>Escalation rules</a>
+    <a href="#j"><span class="ix">J</span>Monthly health check</a>
+    <a href="#appendix"><span class="ix">A1</span>Creative brief template</a>
+  </nav>
+
+  <div class="sb-foot">
+    <button class="sb-btn" id="expandAll">Expand all</button>
+    <button class="sb-btn" onclick="window.print()">Print</button>
+  </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main">
+
+  <!-- COVER -->
+  <header class="cover" id="cover">
+    <img class="rays" src="assets/sun-rays.svg" alt="">
+    <div class="orb"></div>
+    <div class="cover-inner">
+      <div class="eyebrow">Branday operations · standard operating procedure</div>
+      <h1>Asset request workflow</h1>
+      <div class="flow">
+        <span>Client request</span><span class="arr">→</span><span>Design</span>
+        <span class="arr">→</span><span>Product review</span><span class="arr">→</span><span>Production</span>
+      </div>
+      <div class="cover-meta">
+        <div class="m"><div class="k">Version</div><div class="v">3.2 · 2026</div></div>
+        <div class="m"><div class="k">Owner</div><div class="v">Operations</div></div>
+        <div class="m"><div class="k">Review cycle</div><div class="v">Quarterly</div></div>
+        <div class="m"><div class="k">Structure</div><div class="v">13 steps · 2 tracks</div></div>
+        <div class="m"><div class="k"></div><div class="v tagline">make sparks happen</div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- VERSION HISTORY -->
+    <section id="versions">
+      <div class="sec-head"><span class="sec-letter" style="font-size:26px">§</span><h2>Version history</h2><span class="sub">Maintained by the Ops Owner. Reviewed quarterly.</span></div>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th style="width:64px">Version</th><th style="width:90px">Date</th><th style="width:120px">Author</th><th>Summary of changes</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1.0</td><td class="num">03/2026</td><td>Operations</td><td>Initial SOP release.</td></tr>
+            <tr><td class="num">2.0</td><td class="num">03/2026</td><td>Operations</td><td>Added the Design Brief template, complexity-tier definitions, revision-loop cap, tighter SLA clock-start language, escalation response targets, the monthly process health check, the Out-of-scope section, the onboarding note, version history, and channel-standardization direction.</td></tr>
+            <tr><td class="num">3.0</td><td class="num">04/2026</td><td>Operations</td><td>Added the Client Review gate (Step 4) and the 11-step structure (added Step 11), created the Design-Only Track, and filled in real names.</td></tr>
+            <tr><td class="num">3.1</td><td class="num">05/2026</td><td>Operations</td><td>Rebranded the full SOP set to the Branday system. Standardized creative-team role naming. Restored version history. Rebuilt Appendix A as the fillable Creative Brief, with reference links and mood-board image uploads. Replaced Section D with the calculated five-dimension complexity scoring model from the complexity toolkit. Made the task checklist interactive with a progress tracker. Reconciled inconsistencies.</td></tr>
+            <tr><td class="num">3.2<br><span class="flag" style="cursor:default">this rev</span></td><td class="num">06/2026</td><td>Operations</td><td>Added Step 5 (Copy) before Design — client-approved copy in a separate Google Doc, with a per-asset copy template — and Step 7 (QA / QC) right after Design — AI-assisted self QA plus a CSM review. Renumbered the flow to 13 steps and updated the Design-only track to bypass Steps 8, 10, 11. Added Copy and QA / QC to the SLA cheat-sheet, and replaced personal names with role titles.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-info" style="margin-top:14px"><span class="callout-k">Review cycle</span>This SOP is reviewed quarterly by the Ops Owner. Any team member may flag a change request by submitting it to the <b>Ops Owner</b> for review at the next cycle.</div>
+    </section>
+
+    <!-- AT A GLANCE -->
+    <section id="glance">
+      <div class="sec-head">
+        <span class="sec-letter">★</span>
+        <h2>Workflow at a glance</h2>
+        <span class="sub">13 steps, two tracks. Use the track filter in the sidebar to focus.</span>
+      </div>
+
+      <div class="stepper">
+        <div class="eyebrow label" style="margin-bottom:14px;">The 13-step flow · click a step to jump</div>
+        <div class="step-track">
+          <a class="snode t-both" href="#step1"><div class="bar"></div><div class="n">01</div><div class="t">Intake</div><div class="o">CSM</div></a>
+          <a class="snode t-both" href="#step2"><div class="bar"></div><div class="n">02</div><div class="t">Clarification</div><div class="o">CSM</div></a>
+          <a class="snode t-both" href="#step3"><div class="bar"></div><div class="n">03</div><div class="t">Creative review</div><div class="o">Creative team</div></a>
+          <a class="snode t-both" href="#step4"><div class="bar"></div><div class="n">04</div><div class="t">Client review</div><div class="o">CSM</div><span class="g">Gate</span></a>
+          <a class="snode t-both" href="#step5"><div class="bar"></div><div class="n">05</div><div class="t">Copy</div><div class="o">Creative team</div></a>
+          <a class="snode t-both" href="#step6"><div class="bar"></div><div class="n">06</div><div class="t">Design</div><div class="o">Design + Product</div></a>
+          <a class="snode t-both" href="#step7"><div class="bar"></div><div class="n">07</div><div class="t">QA / QC</div><div class="o">Design + CSM</div><span class="g">Gate</span></a>
+          <a class="snode t-std t-std-only t-dot-only" href="#step8" data-stdonly><div class="bar"></div><div class="n">08</div><div class="t">Product review</div><div class="o">Product</div><span class="g">Gate</span></a>
+          <a class="snode t-both" href="#step9"><div class="bar"></div><div class="n">09</div><div class="t">Client feedback</div><div class="o">CSM</div></a>
+          <a class="snode t-std t-std-only t-dot-only" href="#step10" data-stdonly><div class="bar"></div><div class="n">10</div><div class="t">Ready for prod.</div><div class="o">All · gate</div><span class="g">Gate</span></a>
+          <a class="snode t-std t-std-only t-dot-only" href="#step11" data-stdonly><div class="bar"></div><div class="n">11</div><div class="t">In production</div><div class="o">Product</div></a>
+          <a class="snode t-both" href="#step12"><div class="bar"></div><div class="n">12</div><div class="t">Delivery</div><div class="o">CSM</div></a>
+          <a class="snode t-both" href="#step13"><div class="bar"></div><div class="n">13</div><div class="t">Completion</div><div class="o">CSM</div></a>
+        </div>
+        <div class="split-note">
+          <span class="sn sn-std">▲ Standard track runs all 13 steps (web / technical builds).</span>
+          <span class="sn sn-dot">◆ Design-only track skips steps 8, 10, 11 — goes 6 → 7 → 9 → 12.</span>
+        </div>
+      </div>
+
+      <div class="qfacts">
+        <div class="qf"><div class="v text-spectrum">2</div><div class="k">Revision-loop cap before escalation (design ↔ product)</div></div>
+        <div class="qf"><div class="v text-spectrum">2</div><div class="k">Client feedback cycles, max, in either track</div></div>
+        <div class="qf"><div class="v text-spectrum">4h</div><div class="k">Escalation response, same business day</div></div>
+        <div class="qf"><div class="v text-spectrum">5d</div><div class="k">No response → deemed accepted at close</div></div>
+      </div>
+    </section>
+
+    <!-- A. PURPOSE -->
+    <section id="a">
+      <div class="sec-head"><span class="sec-letter">A</span><h2>Purpose & scope</h2></div>
+      <p class="lead">This procedure sets one standard workflow for managing digital branding and design requests from intake through production delivery. It applies to every request the Branday team receives.</p>
+
+      <h3 class="subh">Objectives</h3>
+      <ul class="clean">
+        <li>Remove ambiguity from client requests before work begins.</li>
+        <li>Keep every design buildable and production-ready.</li>
+        <li>Bring Product in early, from day one, not after design.</li>
+        <li>Standardize timelines, SLAs, and client expectations.</li>
+        <li>Keep full traceability for every task in Asana.</li>
+      </ul>
+
+      <h3 class="subh">Out of scope</h3>
+      <p>These sit outside this workflow and should not be routed through it:</p>
+      <ul class="clean">
+        <li>Rush or emergency requests with no intake window. Escalate directly to <b>Ops</b> for triage.</li>
+        <li>Client-supplied final production-ready files that need no design work.</li>
+        <li>External vendor or subcontractor work not executed by the Branday team.</li>
+        <li>Internal Branday brand or operational assets (not a client deliverable).</li>
+        <li>One-off exploratory or unpaid discovery work, unless formally scoped.</li>
+      </ul>
+      <div class="callout callout-info"><span class="callout-k">Default</span>If a request does not clearly fit the scope above, open an intake task and flag it for Ops review before proceeding.</div>
+    </section>
+
+    <!-- B. ROLES -->
+    <section id="b">
+      <div class="sec-head"><span class="sec-letter">B</span><h2>Roles & responsibilities</h2><span class="sub">Single point of contact: the CSM owns all client communication.</span></div>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th style="width:210px">Role</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><b>Client</b></td><td>Submits the request and provides references, context, and approvals. Submits a full brief through the intake form for their brand.</td></tr>
+            <tr><td><b>Client interface</b><br><span class="num">CSM</span></td><td>Facilitates all communication, clarifies requirements, routes Product questions to the client. Single point of contact.</td></tr>
+            <tr><td><b>Creative team</b></td><td>Creative direction and oversight of deliverables. Holds the brand creative vision and quality.</td></tr>
+            <tr><td><b>Design team</b></td><td>Produces design concepts from approved briefs. Collaborates with Product from day one. Runs AI-assisted self QA at Step 7.</td></tr>
+            <tr><td><b>Product team</b></td><td>Validates feasibility, identifies constraints, estimates production timeline, signs off on readiness.</td></tr>
+            <tr><td><b>Ops / workflow owner</b></td><td>Governs process adherence, SLAs, escalations, Asana hygiene, and the quarterly SOP review.</td></tr>
+            <tr><td><b>VP Operations</b></td><td>Final escalation owner for breached SLAs, repeated revision loops, and scope disputes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subh">Onboarding & training</h3>
+      <p>Any new team member assigned a role here is onboarded before handling live tasks.</p>
+      <ul class="clean">
+        <li>Ops walks new members through this SOP end to end.</li>
+        <li>New members shadow at least 2 full task cycles before owning tasks alone.</li>
+        <li>Access to the Asana board, task templates, and the Creative Brief template is granted on day one.</li>
+        <li>Ops records onboarding sign-off before the member is active in the workflow.</li>
+      </ul>
+    </section>
+
+    <!-- C. WORKFLOW OVERVIEW -->
+    <section id="c">
+      <div class="sec-head"><span class="sec-letter">C</span><h2>Workflow overview</h2><span class="sub">★ marks a mandatory gate. Track column shows where each step applies.</span></div>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th style="width:34px">#</th><th>Stage</th><th>Owner</th><th style="width:96px">Track</th><th>Objective</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><b>Intake</b></td><td>CSM</td><td><span class="pill pill-both">Both</span></td><td>Capture a complete, structured request via the standard intake channel.</td></tr>
+            <tr><td class="num">2</td><td><b>Clarification</b></td><td>CSM</td><td><span class="pill pill-both">Both</span></td><td>Resolve missing or unclear details with the client.</td></tr>
+            <tr><td class="num">3</td><td><b>Creative team review</b></td><td>Creative team</td><td><span class="pill pill-both">Both</span></td><td>Remove all ambiguity and build the Work Order before design begins.</td></tr>
+            <tr><td class="num">4</td><td><b>Client review</b> <span class="gate-tag">★ Gate</span></td><td>CSM</td><td><span class="pill pill-both">Both</span></td><td>Client reviews and approves the Work Order.</td></tr>
+            <tr><td class="num">5</td><td><b>Copy</b></td><td>Creative team</td><td><span class="pill pill-both">Both</span></td><td>Write the copy and get the client to approve it in a Google Doc before design starts.</td></tr>
+            <tr><td class="num">6</td><td><b>Design in progress</b></td><td>Design + Product</td><td><span class="pill pill-both">Both</span></td><td>Create the initial concept with Product looped in from day one.</td></tr>
+            <tr><td class="num">7</td><td><b>QA / QC</b> <span class="gate-tag">★ Gate</span></td><td>Design + CSM</td><td><span class="pill pill-both">Both</span></td><td>AI-assisted self QA, then CSM review, right after design — before the client sees it.</td></tr>
+            <tr data-track="std"><td class="num">8</td><td><b>Product review</b> <span class="gate-tag">★ Gate</span></td><td>Product</td><td><span class="pill pill-std">Standard</span></td><td>Validate feasibility, give an estimate. Max 2 revision loops before escalation.</td></tr>
+            <tr><td class="num">9</td><td><b>Client feedback</b></td><td>CSM</td><td><span class="pill pill-both">Both</span></td><td>Present the QA-passed design and capture the decision. Max 2 cycles.</td></tr>
+            <tr data-track="std"><td class="num">10</td><td><b>Ready for production</b> <span class="gate-tag">Hard gate</span></td><td>All</td><td><span class="pill pill-std">Standard</span></td><td>All criteria must be met before production begins.</td></tr>
+            <tr data-track="std"><td class="num">11</td><td><b>In production</b></td><td>Product</td><td><span class="pill pill-std">Standard</span></td><td>Build the final deliverable, QA for platform compatibility.</td></tr>
+            <tr><td class="num">12</td><td><b>Delivery</b></td><td>CSM</td><td><span class="pill pill-both">Both</span></td><td>Deliver to the client.</td></tr>
+            <tr><td class="num">13</td><td><b>Completion & close</b></td><td>CSM</td><td><span class="pill pill-both">Both</span></td><td>Confirm acceptance, close the Asana task.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warn" style="margin-top:14px"><span class="callout-k">Design-only track</span>If the work involves no web development, bypass steps 8, 10, and 11. The task runs 6 → 7 → 9 → 12. Ops declares this at intake (see Rule 7).</div>
+    </section>
+
+    <!-- D. COMPLEXITY TIERS -->
+    <section id="d">
+      <div class="sec-head"><span class="sec-letter">D</span><h2>Complexity tiers</h2><span class="sub">Calculated by the system at intake from the request — not chosen by the client.</span></div>
+      <p>Every task gets a complexity tier at intake. The tier sets the depth of Product review, the applicable SLAs, and the escalation thresholds. It is <b>calculated</b>, not picked: the system scores the request across five dimensions and maps the total to a tier. <span class="flag" title="Section D updated to summarize the Methodology tab of the Branday complexity toolkit. The old qualitative six-signal table was superseded by this scoring model.">updated</span></p>
+
+      <h3 class="subh">D.1 — Scoring model</h3>
+      <p>Five dimensions, each scored 0–3. The total (0–15) sets the tier.</p>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th style="width:110px">Dimension</th><th style="width:180px">What it measures</th><th>Score 0</th><th>Score 1</th><th>Score 2–3</th></tr></thead>
+          <tbody>
+            <tr><td><b>Scope</b></td><td>Volume and production breadth</td><td>1 asset, 1 platform, no variants</td><td>2–4 assets or 2 platforms</td><td><b>2</b> · 5–10 assets or variants<br><b>3</b> · campaign-level / multi-format</td></tr>
+            <tr><td><b>Strategy</b></td><td>Thinking and concepting required</td><td>Execution-only / revision</td><td>Adapting an existing concept</td><td><b>2</b> · net-new creative or messaging<br><b>3</b> · campaign / strategic planning</td></tr>
+            <tr><td><b>Inputs</b></td><td>How complete the request is</td><td>All required fields and assets present</td><td>Minor gaps</td><td><b>2</b> · missing key inputs or material assets<br><b>3</b> · ambiguous / discovery needed</td></tr>
+            <tr><td><b>Dependencies</b></td><td>Approvals, external blockers, compliance</td><td>No dependencies</td><td>One dependency</td><td><b>2</b> · external approvals / legal constraints / missing asset<br><b>3</b> · multiple blockers</td></tr>
+            <tr><td><b>Urgency</b></td><td>Timeline pressure vs normal SLA</td><td>5+ business days, standard priority</td><td>3–4 business days or medium priority</td><td><b>2</b> · 1–2 business days or high priority<br><b>3</b> · same / next day or rush</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subh">D.2 — Tiers, scores & handling</h3>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th style="width:80px">Tier</th><th style="width:80px">Score</th><th>Recommended handling</th><th>Typical work</th><th style="width:120px">SLA / LOE</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill pill-both" style="background:color-mix(in srgb,var(--color-sunny) 26%,transparent);color:#7a5b00">LOW</span></td><td class="num">0–5</td><td>Direct production / auto-route</td><td>Social post resize · simple banner ad · template update · small video edit.</td><td><b>~1 day</b><br><span class="num">same- / next-day</span></td></tr>
+            <tr><td><span class="pill" style="background:color-mix(in srgb,var(--color-ooorange) 18%,transparent);color:#9c4100">MED</span></td><td class="num">6–9</td><td>Managed execution / PM review</td><td>Reworking a video · multiple website-section updates · new AI-generated images · one full video piece.</td><td><b>3–4 days</b><br><span class="num">min 3, typical day 4</span></td></tr>
+            <tr><td><span class="pill" style="background:color-mix(in srgb,var(--color-funsia) 14%,transparent);color:#a3008f">HIGH</span></td><td class="num">10–15</td><td>Strategic / high-touch / approval path</td><td>Full branding · website design / build · complex interactive assets · multi-piece campaigns.</td><td><b>6+ days</b><br><span class="num">per project, not fixed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-info" style="margin-top:12px"><span class="callout-k">Rule of thumb</span>When the score sits on a boundary, round up. It is easier to downgrade a task than to recover an under-resourced one.</div>
+
+      <h3 class="subh">D.3 — How scoring works</h3>
+      <ul class="clean">
+        <li><b>The system calculates it, not the client.</b> The score is assigned when the client completes the intake submission, and the requester can see it.</li>
+        <li><b>It recalculates</b> whenever any mapping field is updated, so the tier stays current as a request evolves.</li>
+        <li><b>Changes are tracked.</b> A score change shows an up or down arrow and names the field that drove it.</li>
+        <li><b>Quality flags sit outside the score.</b> Restrictions and “do not use” notes affect output quality but do not add points.</li>
+        <li><b>Legal and usage constraints always trigger Needs Review</b> when present, even if they do not raise the tier.</li>
+        <li><b>Hard blockers stop intake.</b> Open questions, many missing required fields, or material missing assets block intake approval.</li>
+      </ul>
+    </section>
+
+    <!-- E. DETAILED PROCESS -->
+    <section id="e">
+      <div class="sec-head"><span class="sec-letter">E</span><h2>Detailed process</h2><span class="sub">All steps open by default. Collapse any you don’t need.</span></div>
+      <div id="steps"></div>
+    </section>
+
+    <!-- F. ASANA -->
+    <section id="f">
+      <div class="sec-head"><span class="sec-letter">F</span><h2>Asana implementation</h2></div>
+
+      <h3 class="subh">Board columns (sections)</h3>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th>Asana column</th><th style="width:70px">Step</th><th style="width:96px">Track</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><b>Intake / new request</b></td><td class="num">1</td><td><span class="pill pill-both">Both</span></td><td>All new tasks land here. Apply the Creative Brief template.</td></tr>
+            <tr><td><b>Clarification needed</b></td><td class="num">2</td><td><span class="pill pill-both">Both</span></td><td>Incomplete requests held here. SLA clock running.</td></tr>
+            <tr><td><b>Creative team review</b></td><td class="num">3</td><td><span class="pill pill-both">Both</span></td><td>Creative team reviews for complexity and task type.</td></tr>
+            <tr><td><b>Client review</b></td><td class="num">4</td><td><span class="pill pill-both">Both</span></td><td>Work Order awaiting client approval.</td></tr>
+            <tr><td><b>Copy</b></td><td class="num">5</td><td><span class="pill pill-both">Both</span></td><td>Copy drafted and sent to the client; approved Google Doc linked on the task.</td></tr>
+            <tr><td><b>Design in progress</b></td><td class="num">6</td><td><span class="pill pill-both">Both</span></td><td>Product added as collaborator — mandatory.</td></tr>
+            <tr><td><b>QA / QC</b></td><td class="num">7</td><td><span class="pill pill-both">Both</span></td><td>AI self-QA then CSM sign-off. Quality gate right after design.</td></tr>
+            <tr data-track="std"><td><b>Product review</b></td><td class="num">8</td><td><span class="pill pill-std">Standard</span></td><td>Critical gate. 48-hr SLA. Revision-loop counter tracked here.</td></tr>
+            <tr><td><b>Client feedback</b></td><td class="num">9</td><td><span class="pill pill-both">Both</span></td><td>Present the QA-passed design. Max 2 cycles.</td></tr>
+            <tr data-track="std"><td><b>Ready for production</b></td><td class="num">10</td><td><span class="pill pill-std">Standard</span></td><td>All hard-gate criteria confirmed.</td></tr>
+            <tr data-track="std"><td><b>In production</b></td><td class="num">11</td><td><span class="pill pill-std">Standard</span></td><td>Active production. Track against estimate.</td></tr>
+            <tr><td><b>Delivered</b></td><td class="num">12</td><td><span class="pill pill-both">Both</span></td><td>Delivered, awaiting acceptance.</td></tr>
+            <tr><td><b>Completed & closed</b></td><td class="num">13</td><td><span class="pill pill-both">Both</span></td><td>Client acknowledges completion.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subh">Custom fields</h3>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th style="width:210px">Field</th><th style="width:90px">Type</th><th>Values / notes</th></tr></thead>
+          <tbody>
+            <tr><td><b>Asset type</b></td><td>Dropdown</td><td>Social · Ad · Landing page · Logo · Packaging · Other</td></tr>
+            <tr><td><b>Platform / channel</b></td><td>Dropdown</td><td>Instagram · Web · Email · Print · Other</td></tr>
+            <tr><td><b>Complexity tier — Design</b></td><td>Dropdown</td><td>Low / Med / High. Set at intake, may be revised by Design.</td></tr>
+            <tr><td><b>Complexity tier — Product</b></td><td>Dropdown</td><td>Low / Med / High. Set at intake, may be revised by Product.</td></tr>
+            <tr><td><b>Client interface (DRI)</b></td><td>Dropdown</td><td>CSM</td></tr>
+            <tr><td><b>Product review cycles</b></td><td>Number</td><td>Incremented when a task returns to Design from Product Review. Escalate at 3.</td></tr>
+            <tr><td><b>Client feedback cycles</b></td><td>Number</td><td>Incremented when a task returns to Design from Client Feedback. Escalate at 3.</td></tr>
+            <tr><td><b>Product ETA</b></td><td>Date</td><td>Set during Product Review.</td></tr>
+            <tr><td><b>Status</b></td><td>Dropdown</td><td>On track / At risk / Blocked</td></tr>
+            <tr><td><b>Track</b></td><td>Dropdown</td><td>Standard / Design-only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subh">Task template checklist</h3>
+      <div id="clProgress" class="cl-progress"></div>
+      <div class="tbl-wrap scroll">
+        <table class="btable" id="checklistTable">
+          <thead><tr><th style="width:42px"></th><th>Checklist item</th><th style="width:150px">Stage</th><th style="width:110px">Owner</th></tr></thead>
+          <tbody>
+            <tr><td>Intake complete — all Creative Brief fields filled</td><td>Intake</td><td>CSM</td></tr>
+            <tr><td>Design complexity tier assigned</td><td>Intake</td><td>Ops</td></tr>
+            <tr><td>Product complexity tier assigned</td><td>Intake</td><td>Product</td></tr>
+            <tr><td>DRI assigned to task</td><td>Intake</td><td>CSM</td></tr>
+            <tr><td>Track assigned</td><td>Intake</td><td>Ops</td></tr>
+            <tr><td>Product added as collaborator</td><td>Design in progress</td><td>Ops</td></tr>
+            <tr><td>All clarifying questions resolved</td><td>Clarification</td><td>CSM</td></tr>
+            <tr><td>Client review scheduled or async review sent</td><td>Client review</td><td>CSM</td></tr>
+            <tr><td>Client confirmed brief field by field</td><td>Client review</td><td>CSM</td></tr>
+            <tr><td>Work Order completed and attached</td><td>Client review</td><td>Creative team</td></tr>
+            <tr><td>No open questions remaining</td><td>Client review</td><td>CSM</td></tr>
+            <tr><td>Complexity tier confirmed</td><td>Client review</td><td>Ops</td></tr>
+            <tr><td>Internal deadline calculated and recorded</td><td>Client review</td><td>Ops</td></tr>
+            <tr><td>Client review gate passed — moved to Ready for Design</td><td>Client review</td><td>Ops</td></tr>
+            <tr><td>Copy written and client-approved (Google Doc linked)</td><td>Copy</td><td>Creative team</td></tr>
+            <tr data-track="std"><td>Product feasibility confirmed</td><td>Product review</td><td>Product</td></tr>
+            <tr data-track="std"><td>Production timeline estimated</td><td>Product review</td><td>Product</td></tr>
+            <tr data-track="std"><td>Revision-loop count checked (≤ 2)</td><td>Product review</td><td>Product / Ops</td></tr>
+            <tr><td>AI self-QA passed — report attached</td><td>QA / QC</td><td>Design</td></tr>
+            <tr><td>CSM QA sign-off recorded</td><td>QA / QC</td><td>CSM</td></tr>
+            <tr><td>Design approved by client</td><td>Client feedback</td><td>CSM</td></tr>
+            <tr data-track="std"><td>Hard-gate criteria met (all 4)</td><td>Ready for production</td><td>All</td></tr>
+            <tr><td>Deliverable sent to client (format noted)</td><td>Delivery</td><td>CSM</td></tr>
+            <tr><td>Client receipt confirmed</td><td>Delivery</td><td>CSM</td></tr>
+            <tr><td>Written acceptance received or deemed-accepted applied</td><td>Completion</td><td>CSM</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- G. SLA CHEAT SHEET -->
+    <section id="g">
+      <div class="sec-head"><span class="sec-letter">G</span><h2>SLA cheat-sheet</h2><span class="sub">Internal targets. Flag proactively if any SLA is at risk.</span></div>
+      <div class="sla-grid" id="slaGrid"></div>
+      <h3 class="subh">SLA notes</h3>
+      <ul class="clean">
+        <li>SLAs are internal targets. Communicate to team and client if one is at risk.</li>
+        <li>A clock pause needs explicit acknowledgment in the Asana task (a comment noting the reason and date).</li>
+        <li>Flag every SLA breach to <b>Ops</b> on the day it occurs.</li>
+        <li>The 4-hour escalation response applies during business hours only.</li>
+      </ul>
+    </section>
+
+    <!-- H. RULES -->
+    <section id="h">
+      <div class="sec-head"><span class="sec-letter">H</span><h2>Core process rules</h2></div>
+      <div id="rules"></div>
+    </section>
+
+    <!-- I. ESCALATION -->
+    <section id="i">
+      <div class="sec-head"><span class="sec-letter">I</span><h2>Escalation rules</h2><span class="sub">Channel: direct Slack message to the escalation owner.</span></div>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th>Trigger</th><th style="width:110px">Who escalates</th><th style="width:120px">Escalate to</th><th style="width:90px">Response</th><th>Required action</th></tr></thead>
+          <tbody>
+            <tr><td>3rd revision cycle (design ↔ product review)</td><td>Product or Design</td><td>VP Operations</td><td><b>4 hrs</b></td><td>Ops reviews brief quality; may restart intake or initiate a client call.</td></tr>
+            <tr><td>3rd client feedback cycle</td><td>CSM</td><td>VP Operations</td><td><b>4 hrs</b></td><td>Scope-reset conversation with the client before work resumes.</td></tr>
+            <tr><td>Any SLA breached</td><td>Whoever identifies it</td><td>VP Operations</td><td><b>Same day</b></td><td>Ops assesses root cause, updates status, communicates to client if needed.</td></tr>
+            <tr><td>Client unresponsive &gt; 3 business days</td><td>CSM</td><td>VP Operations</td><td><b>Same day</b></td><td>The VP Operations initiates a formal follow-up; status set to Blocked; consider pausing.</td></tr>
+            <tr><td>Product / design feasibility conflict</td><td>Product</td><td>Ops</td><td><b>4 hrs</b></td><td>Hold the production gate until Ops resolves. No production during conflict.</td></tr>
+            <tr><td>Scope change mid-task</td><td>CSM</td><td>Ops</td><td><b>4 hrs</b></td><td>Pause the task; restart intake for the new scope; do not continue on the old task.</td></tr>
+            <tr><td>Rush / out-of-scope request received</td><td>CSM</td><td>Ops</td><td><b>4 hrs</b></td><td>Ops triages; decides if the standard workflow applies or an exception is needed.</td></tr>
+            <tr><td>Client repeatedly delays or refuses to approve the Work Order</td><td>CSM</td><td>VP Operations</td><td><b>Same day</b></td><td>The VP Operations initiates a formal client conversation; task set to Blocked until WO approval. If unresolved after 5 business days, the task is paused and leadership is notified.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-info" style="margin-top:14px"><span class="callout-k">Escalation owners</span>Ops Owner and VP Operations own escalations.</div>
+    </section>
+
+    <!-- J. HEALTH CHECK -->
+    <section id="j">
+      <div class="sec-head"><span class="sec-letter">J</span><h2>Monthly process health check</h2><span class="sub">First Monday each month. Ops reviews the prior month across all completed tasks.</span></div>
+      <div class="tbl-wrap scroll">
+        <table class="btable">
+          <thead><tr><th>Metric</th><th>How to measure</th><th style="width:110px">Target</th><th style="width:120px">Owner</th></tr></thead>
+          <tbody>
+            <tr><td><b>SLA compliance rate</b></td><td>% of tasks where each stage SLA was met</td><td><b>&gt; 90%</b></td><td>Ops</td></tr>
+            <tr><td><b>Avg revision cycles / task</b></td><td>(Product review + client feedback cycles) ÷ total tasks</td><td><b>&lt; 1.5</b></td><td>Ops</td></tr>
+            <tr><td><b>Escalation count</b></td><td>Escalations flagged in the period</td><td><b>Trending down</b></td><td>Ops</td></tr>
+            <tr><td><b>Tasks completed on time</b></td><td>% delivered within the client-agreed timeline</td><td><b>&gt; 85%</b></td><td>Ops</td></tr>
+            <tr><td><b>Intake completeness rate</b></td><td>% arriving at Design with all fields filled</td><td><b>&gt; 95%</b></td><td>CSM / Creative</td></tr>
+            <tr><td><b>Product review bounce rate</b></td><td>% returning to Design after Product Review</td><td><b>&lt; 30%</b></td><td>Product team</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="subh">Format</h3>
+      <ul class="clean">
+        <li>Duration: 30 minutes maximum.</li>
+        <li>Attendees: Ops, CSM / Creative, Design team, Product team.</li>
+        <li>Output: a short written summary in #Branday-Studio — what’s working, what’s not, and any SOP change proposals for the next quarterly review.</li>
+      </ul>
+      <div class="callout callout-warn" style="margin-top:6px"><span class="callout-k">Trigger</span>If any metric misses target for 2 consecutive months, it triggers an immediate process review. Do not wait for the quarterly cycle.</div>
+    </section>
+
+    <!-- APPENDIX A -->
+    <section id="appendix">
+      <div class="sec-head"><span class="sec-letter" style="font-size:30px">A1</span><h2>Appendix A — Creative brief</h2><span class="sub">Complete before a task advances past Clarification. Saves to this browser; print to PDF or attach to Asana.</span></div>
+      <div id="briefMount"></div>
+    </section>
+
+    <footer class="docfoot">
+      <span>Branday Asset Request SOP · v3.2 · Document owner: Operations · Review cycle: quarterly</span>
+      <a href="https://branday.com" target="_blank" rel="noopener">branday.com</a>
+    </footer>
+  </div>
+</main>
+
+<script src="sop-data.js"></script>
+<script src="sop-render.js"></script>
+</body>
+</html>

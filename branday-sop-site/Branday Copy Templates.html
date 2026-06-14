@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branday — Copy templates</title>
+<link rel="stylesheet" href="branday-sop.css">
+<style>
+  body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-sans); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .eyebrow{ font-size:12px; font-weight:700; letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--fg-muted); }
+  :where(button,a,input,select,textarea):focus-visible{ outline:2px solid var(--color-sunny); outline-offset:2px; border-radius:6px; }
+
+  /* Cover */
+  .cover{ position:relative; background:var(--color-dark); color:var(--color-light); overflow:hidden; padding:48px 40px 44px; }
+  .cover .orb{ position:absolute; right:-110px; top:-130px; width:420px; height:420px; border-radius:50%; background:var(--gradient-orb); filter:blur(50px); opacity:.55; pointer-events:none; }
+  .cover-inner{ position:relative; max-width:880px; margin:0 auto; }
+  .cover .sb-logo{ height:28px; width:auto; display:block; margin-bottom:26px; }
+  .cover .eyebrow{ color:var(--color-sunny); margin-bottom:14px; }
+  .cover h1{ font-weight:700; font-size:clamp(34px,5vw,56px); line-height:1.0; letter-spacing:var(--tracking-tight); margin:0 0 14px; }
+  .cover .lead{ font-size:16px; color:color-mix(in srgb,var(--color-light) 80%,transparent); font-weight:500; max-width:62ch; margin:0; }
+  .cover .tagline{ font-family:var(--font-cond); font-size:13px; letter-spacing:.02em; color:var(--color-sunny); margin-top:22px; }
+
+  .wrap{ max-width:880px; margin:0 auto; padding:34px 40px 110px; }
+
+  /* Form shell */
+  .doc{ border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); overflow:hidden; box-shadow:var(--shadow-2); }
+  .doc-head{ background:var(--color-dark); color:var(--color-light); padding:22px 24px; position:relative; overflow:hidden; }
+  .doc-head .orb{ position:absolute; right:-80px; top:-90px; width:260px; height:260px; border-radius:50%; background:var(--gradient-orb); filter:blur(46px); opacity:.5; }
+  .doc-head h2{ position:relative; font-size:23px; font-weight:700; margin:0; letter-spacing:-.01em; }
+  .doc-head p{ position:relative; font-size:13px; color:color-mix(in srgb,var(--color-light) 72%,transparent); margin:6px 0 0; }
+
+  .bar{ display:flex; gap:8px; padding:12px 24px; background:var(--surface-warm); border-bottom:1px solid var(--border); align-items:center; flex-wrap:wrap; }
+  .bar .hint{ font-size:12px; color:var(--fg-muted); }
+  .bar .spacer{ flex:1; }
+  .mini-btn{ font-family:var(--font-sans); font-size:12.5px; font-weight:700; cursor:pointer; padding:8px 14px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); color:var(--fg); transition:all var(--dur) var(--ease); }
+  .mini-btn:hover{ background:var(--color-dark); color:var(--color-light); border-color:var(--color-dark); }
+  .mini-btn.primary{ background:var(--color-sunny); border-color:var(--color-sunny); color:#5e4500; }
+  .mini-btn.primary:hover{ background:var(--color-dark); color:var(--color-light); }
+
+  .body{ padding:22px 24px 28px; }
+
+  /* Shared project meta */
+  .meta-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:8px; }
+
+  /* Tabs */
+  .tabs{ display:flex; gap:4px; margin:20px 0 18px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .tab{ font-family:var(--font-sans); font-size:13px; font-weight:700; cursor:pointer; padding:10px 13px; background:none; border:none; color:var(--fg-muted); border-bottom:2.5px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+  .tab.active{ color:var(--fg); border-color:var(--color-sunny); }
+  .panel{ display:none; } .panel.active{ display:block; }
+  .panel-intro{ font-size:12.5px; color:var(--fg-muted); font-style:italic; margin:0 0 16px; padding:10px 13px; background:var(--surface-warm); border-radius:10px; }
+  .panel-intro b{ font-style:normal; color:var(--fg); }
+
+  .bf{ display:flex; flex-direction:column; gap:5px; margin-bottom:16px; }
+  .bf label{ font-size:12.5px; font-weight:700; }
+  .bf label .q{ font-weight:400; color:var(--fg-muted); font-size:12px; display:block; margin-top:2px; }
+  .bf input[type=text], .bf input[type=date], .bf textarea{ font-family:var(--font-sans); font-size:14px; color:var(--fg); border:1px solid var(--border-strong); border-radius:8px; padding:9px 11px; background:#fff; width:100%; resize:vertical; }
+  .bf input:focus, .bf textarea:focus{ border-color:var(--color-sunny); }
+  .bf textarea{ min-height:60px; line-height:1.5; }
+  .bf textarea.lg{ min-height:130px; }
+  .bf .num{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:6px; background:var(--color-dark); color:var(--color-light); font-family:var(--font-mono); font-size:11px; font-weight:700; margin-right:8px; }
+  .bf .cc{ font-family:var(--font-mono); font-size:11px; color:var(--fg-subtle); margin-left:8px; }
+
+  /* Approval block */
+  .approval{ margin-top:8px; padding:16px 17px; border:1px dashed var(--border-strong); border-radius:12px; background:var(--surface-warm); }
+  .approval .ttl{ font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#9c6a00; margin-bottom:4px; display:flex; align-items:center; gap:8px; }
+  .approval .sub{ font-size:12px; color:var(--fg-muted); margin:0 0 12px; }
+  .approval .row{ display:grid; grid-template-columns:1fr 180px; gap:12px; }
+
+  footer.docfoot{ margin-top:40px; padding-top:20px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; font-size:12px; color:var(--fg-muted); }
+  footer.docfoot a{ color:var(--color-ooorange); text-decoration:none; font-weight:700; }
+
+  @media (max-width:760px){
+    .cover{ padding:38px 22px 34px; } .wrap{ padding:26px 22px 90px; }
+    .meta-grid{ grid-template-columns:1fr; } .approval .row{ grid-template-columns:1fr; }
+  }
+
+  /* Print: render exactly what's on screen; print only the active asset template + meta + approval */
+  @media print{
+    @page{ margin:14mm; }
+    *, *::before, *::after{
+      -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+      animation-delay:-99s !important; animation-duration:.001s !important;
+      animation-iteration-count:1 !important; animation-fill-mode:both !important;
+      animation-play-state:running !important; transition-duration:0s !important;
+    }
+    .bar, .tabs, .panel-intro{ display:none !important; }
+    .doc{ border:none; box-shadow:none; }
+    .panel{ display:none !important; } .panel.active{ display:block !important; }
+    .bf textarea, .bf input{ border-color:var(--border) !important; }
+    footer.docfoot{ break-inside:avoid; }
+  }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.001ms!important; transition-duration:.001ms!important; } }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="orb"></div>
+  <div class="cover-inner">
+    <img class="sb-logo" src="assets/logo-branday-white.svg" alt="branday">
+    <p class="eyebrow">Appendix B · Asset Request SOP v3.2 · Step 5 — Copy</p>
+    <h1>Copy templates</h1>
+    <p class="lead">Write the copy for the asset here, then get the client to approve it. Pick the asset type, fill the template, and print or copy it into the project's Google Doc. Approved copy is what design uses, word for word.</p>
+    <p class="tagline">make sparks happen</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="doc">
+    <div class="doc-head">
+      <div class="orb"></div>
+      <h2>Copy document</h2>
+      <p>One approved copy doc per task. Saves to this browser as you type. Print or save to PDF to share, or paste into the task's Google Doc.</p>
+    </div>
+    <div class="bar">
+      <span class="hint">Saved to this browser as you type.</span>
+      <span class="spacer"></span>
+      <button class="mini-btn" id="copyReset" type="button">Clear</button>
+      <button class="mini-btn" id="copyGdoc" type="button">Copy for Google Doc</button>
+      <button class="mini-btn primary" id="copyPrint" type="button">Print / save PDF</button>
+    </div>
+    <div class="body">
+      <div class="meta-grid" id="metaGrid"></div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div id="panels"></div>
+    </div>
+  </div>
+
+  <footer class="docfoot">
+    <span>branday · Asset Request SOP v3.2 · Appendix B — Copy templates (Step 5)</span>
+    <span>Saved to this browser only. Print or paste into the Google Doc to share.</span>
+  </footer>
+</main>
+
+<script>
+/* ── Project meta (shared across asset types) ─────────────── */
+const META = ["Client","Brand / Product","Project / task name","Date","Prepared by"];
+
+/* ── Per-asset copy templates (Step 5, SOP Appendix B) ─────── */
+const TEMPLATES = [
+  { key:"social", tab:"Social", title:"Social media asset",
+    intro:"Static or motion social post. Match the field set to the platform you are posting on.",
+    fields:[
+      { k:"Platform", q:"Instagram, LinkedIn, TikTok, X, Facebook — and placement (feed, story, reel).", t:"input" },
+      { k:"Hook / first line", q:"The opening line that stops the scroll." },
+      { k:"Caption body", q:"The main caption copy.", big:true, cc:true },
+      { k:"Hashtags", q:"Grouped, in posting order." },
+      { k:"CTA", q:"The single action you want. Verb-first.", t:"input" },
+      { k:"Link", q:"Destination URL (or note “link in bio”).", t:"input" },
+      { k:"Alt text", q:"Describe the image for screen readers." }
+    ] },
+  { key:"video", tab:"Video", title:"Video",
+    intro:"Script and on-screen text for a video deliverable.",
+    fields:[
+      { k:"Working title", q:"Internal name for this video.", t:"input" },
+      { k:"Logline", q:"One sentence: what the video is and who it's for." },
+      { k:"Script — VO & on-screen text, by scene", q:"Scene by scene: voiceover, on-screen text, and any direction.", big:true },
+      { k:"Captions", q:"Caption / subtitle copy if it differs from the VO." },
+      { k:"End-card CTA", q:"Closing call to action and any URL or handle.", t:"input" }
+    ] },
+  { key:"web", tab:"Website / landing", title:"Website / landing page",
+    intro:"Page copy in reading order, top to bottom.",
+    fields:[
+      { k:"Page title", q:"Browser / SEO title.", t:"input" },
+      { k:"Meta description", q:"Search-result snippet, ~155 characters.", cc:true },
+      { k:"H1", q:"The main page headline.", t:"input" },
+      { k:"Section headings", q:"H2 / H3s in order." },
+      { k:"Body blocks", q:"Body copy for each section, labelled by section.", big:true, cc:true },
+      { k:"CTAs", q:"Every button / link label and where it goes." },
+      { k:"Form labels", q:"Field labels, helper text, success / error messages." },
+      { k:"Microcopy", q:"Tooltips, captions, footnotes, legal lines." }
+    ] },
+  { key:"email", tab:"Email", title:"Email",
+    intro:"Subject through footer. Keep subject lines tight.",
+    fields:[
+      { k:"Subject lines (2–3)", q:"Offer a few options for testing." },
+      { k:"Preview text", q:"The preheader after the subject, ~90 characters.", t:"input", cc:true },
+      { k:"Header", q:"Top headline or banner copy.", t:"input" },
+      { k:"Body", q:"The full email body, in order.", big:true },
+      { k:"CTA", q:"Primary button label and link.", t:"input" },
+      { k:"Footer / unsubscribe line", q:"Sign-off, address, and unsubscribe wording." }
+    ] },
+  { key:"branding", tab:"Branding", title:"Branding",
+    intro:"Verbal identity for a brand or product.",
+    fields:[
+      { k:"Brand-name treatment", q:"How the name is written and cased.", t:"input" },
+      { k:"Tagline options", q:"A few directions to choose from." },
+      { k:"Boilerplate / about", q:"The standard “about” paragraph." },
+      { k:"Key messages", q:"The 2–4 things this brand always says.", big:true },
+      { k:"Tone notes", q:"How it should sound. What to avoid." }
+    ] },
+  { key:"packaging", tab:"Packaging", title:"Packaging",
+    intro:"Front-of-pack through regulatory. Flag anything that needs legal review.",
+    fields:[
+      { k:"Front-of-pack headline", q:"The primary on-pack line.", t:"input" },
+      { k:"Product descriptor", q:"What the product is, in a phrase." },
+      { k:"Features and benefits", q:"Bulleted on-pack claims.", big:true },
+      { k:"Directions / usage", q:"How to use the product." },
+      { k:"Legal and regulatory", q:"Required claims, warnings, compliance lines." },
+      { k:"SKU / barcode notes", q:"SKU, UPC / barcode, net weight, variant notes." }
+    ] },
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+
+/* ── Build shared meta ─────────────────────────────────────── */
+const metaGrid = document.getElementById("metaGrid");
+META.forEach((m,i)=>{
+  const id = "ct_meta_"+i;
+  metaGrid.insertAdjacentHTML("beforeend",
+    '<div class="bf"><label for="'+id+'">'+esc(m)+'</label><input type="text" data-copy id="'+id+'"></div>');
+});
+
+/* ── Build tabs + panels ───────────────────────────────────── */
+const tabsEl = document.getElementById("tabs");
+const panelsEl = document.getElementById("panels");
+
+TEMPLATES.forEach((tpl,ti)=>{
+  const tab = document.createElement("button");
+  tab.className = "tab" + (ti===0?" active":"");
+  tab.type = "button"; tab.setAttribute("role","tab");
+  tab.dataset.panel = tpl.key;
+  tab.textContent = tpl.tab;
+  tabsEl.appendChild(tab);
+
+  const panel = document.createElement("div");
+  panel.className = "panel" + (ti===0?" active":"");
+  panel.dataset.panel = tpl.key;
+
+  let h = '<p class="panel-intro"><b>'+esc(tpl.title)+'.</b> '+esc(tpl.intro)+'</p>';
+  tpl.fields.forEach((f,fi)=>{
+    const id = "ct_"+tpl.key+"_"+slug(f.k);
+    const cc = f.cc ? '<span class="cc" data-cc-for="'+id+'">0</span>' : '';
+    const labelInner = '<span class="num">'+(fi+1)+'</span>'+esc(f.k)+cc+(f.q?'<span class="q">'+esc(f.q)+'</span>':'');
+    const control = f.t==="input"
+      ? '<input type="text" data-copy id="'+id+'">'
+      : '<textarea data-copy id="'+id+'"'+(f.big?' class="lg"':'')+'></textarea>';
+    h += '<div class="bf"><label for="'+id+'">'+labelInner+'</label>'+control+'</div>';
+  });
+
+  // per-asset client approval block
+  const an = "ct_"+tpl.key+"_approver", ad = "ct_"+tpl.key+"_appdate";
+  h += '<div class="approval"><div class="ttl">Client approval</div>'
+    + '<p class="sub">Record the client sign-off here. Design uses this copy verbatim — later changes restart Step 5.</p>'
+    + '<div class="row">'
+    + '<div class="bf" style="margin:0"><label for="'+an+'">Approved by (client name)</label><input type="text" data-copy id="'+an+'"></div>'
+    + '<div class="bf" style="margin:0"><label for="'+ad+'">Approval date</label><input type="date" data-copy id="'+ad+'"></div>'
+    + '</div></div>';
+
+  panel.innerHTML = h;
+  panelsEl.appendChild(panel);
+});
+
+/* ── Tab switching ─────────────────────────────────────────── */
+tabsEl.addEventListener("click", e=>{
+  const t = e.target.closest(".tab"); if(!t) return;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  document.querySelector('.panel[data-panel="'+t.dataset.panel+'"]').classList.add("active");
+});
+
+/* ── Persistence ───────────────────────────────────────────── */
+const KEY = "branday_copy_templates_v1";
+const fields = () => document.querySelectorAll("[data-copy]");
+const updateCounts = () => document.querySelectorAll(".cc[data-cc-for]").forEach(c=>{
+  const el = document.getElementById(c.dataset.ccFor); if(el) c.textContent = (el.value||"").length;
+});
+const save = () => { const d={}; fields().forEach(f=> d[f.id]=f.value); localStorage.setItem(KEY, JSON.stringify(d)); };
+const load = () => { try{ const d=JSON.parse(localStorage.getItem(KEY)||"{}"); fields().forEach(f=>{ if(d[f.id]!=null) f.value=d[f.id]; }); }catch(e){} };
+fields().forEach(f=> f.addEventListener("input", ()=>{ save(); updateCounts(); }));
+load(); updateCounts();
+
+document.getElementById("copyReset").addEventListener("click", ()=>{
+  if(confirm("Clear every copy template field on this device?")){ fields().forEach(f=> f.value=""); save(); updateCounts(); }
+});
+document.getElementById("copyPrint").addEventListener("click", ()=> window.print());
+
+/* ── Copy the active asset's copy doc as text, to paste into a Google Doc ── */
+function activeCopyText(){
+  const out = ["Branday — Copy document", ""];
+  META.forEach((m,i)=>{ const el=document.getElementById("ct_meta_"+i); out.push(m + ": " + (el ? el.value : "")); });
+  out.push("");
+  const tab = document.querySelector(".tab.active");
+  const panel = document.querySelector(".panel.active");
+  out.push((tab ? tab.textContent : "Asset") + " — copy", "");
+  panel.querySelectorAll(".bf").forEach(bf=>{
+    const label = bf.querySelector("label"); const ctrl = bf.querySelector("[data-copy]");
+    if(!label || !ctrl) return;
+    const clone = label.cloneNode(true);
+    clone.querySelectorAll(".q,.cc,.num").forEach(n=> n.remove());
+    const name = clone.textContent.replace(/\s+/g," ").trim();
+    out.push(name, ctrl.value || "", "");
+  });
+  return out.join("\n");
+}
+/* Plain-text version (fallback / text-only targets) */
+function copyText(text){
+  return new Promise(resolve=>{
+    const ta=document.createElement("textarea"); ta.value=text;
+    ta.style.position="fixed"; ta.style.top="-9999px"; ta.setAttribute("readonly","");
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); resolve(ok);
+  });
+}
+
+/* Rich (formatted) version — pastes into Google Docs as a designed document */
+function activeCopyHTML(){
+  const esc = s => String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const tab = document.querySelector(".tab.active");
+  const panel = document.querySelector(".panel.active");
+  const title = tab ? tab.textContent : "Asset";
+  const FAM = "font-family:Arial,Helvetica,sans-serif";
+  let h = '<div style="'+FAM+';color:#1E1E1E">';
+  h += '<h1 style="'+FAM+';font-size:24px;margin:0 0 2px">Branday — Copy document</h1>';
+  h += '<p style="'+FAM+';color:#FF6A00;font-weight:bold;letter-spacing:.04em;margin:0 0 14px">'+esc(title.toUpperCase())+' · make sparks happen</p>';
+  h += '<table style="border-collapse:collapse;'+FAM+';font-size:13px;margin:0 0 16px"><tbody>';
+  META.forEach((m,i)=>{ const v=document.getElementById("ct_meta_"+i); h += '<tr><td style="padding:3px 18px 3px 0;color:#777"><b>'+esc(m)+'</b></td><td style="padding:3px 0">'+esc(v?v.value:"")+'</td></tr>'; });
+  h += '</tbody></table>';
+  h += '<h2 style="'+FAM+';font-size:18px;border-bottom:2px solid #FFC300;padding-bottom:4px;margin:0 0 12px">'+esc(title)+' — copy</h2>';
+  panel.querySelectorAll(".bf").forEach(bf=>{
+    const label=bf.querySelector("label"), ctrl=bf.querySelector("[data-copy]");
+    if(!label||!ctrl) return;
+    const clone=label.cloneNode(true); clone.querySelectorAll(".q,.cc,.num").forEach(n=>n.remove());
+    const name=clone.textContent.replace(/\s+/g," ").trim();
+    const val=esc(ctrl.value).replace(/\n/g,"<br>");
+    h += '<p style="'+FAM+';font-size:13px;margin:12px 0 1px;color:#444"><b>'+esc(name)+'</b></p>';
+    h += '<p style="'+FAM+';font-size:14px;margin:0;white-space:pre-wrap">'+(val||'<span style="color:#bbb">—</span>')+'</p>';
+  });
+  h += '</div>';
+  return h;
+}
+function copyRich(html, plain){
+  return new Promise(resolve=>{
+    const viaExec = () => {
+      const handler = e => { try{ e.clipboardData.setData("text/html", html); e.clipboardData.setData("text/plain", plain); e.preventDefault(); }catch(err){} };
+      document.addEventListener("copy", handler);
+      const div=document.createElement("div"); div.textContent=plain;
+      div.style.position="fixed"; div.style.left="-9999px"; div.style.top="0"; div.setAttribute("contenteditable","true");
+      document.body.appendChild(div);
+      const range=document.createRange(); range.selectNodeContents(div);
+      const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+      sel.removeAllRanges(); document.body.removeChild(div); document.removeEventListener("copy", handler);
+      resolve(ok);
+    };
+    if(navigator.clipboard && window.ClipboardItem && window.isSecureContext){
+      try{
+        const item=new ClipboardItem({ "text/html": new Blob([html],{type:"text/html"}), "text/plain": new Blob([plain],{type:"text/plain"}) });
+        navigator.clipboard.write([item]).then(()=>resolve(true)).catch(viaExec);
+      }catch(e){ viaExec(); }
+    } else { viaExec(); }
+  });
+}
+document.getElementById("copyGdoc").addEventListener("click", function(){
+  const btn = this, original = btn.textContent;
+  copyRich(activeCopyHTML(), activeCopyText()).then(ok=>{
+    btn.textContent = ok ? "Copied ✓ — paste into your Google Doc" : "Copy failed — select & copy manually";
+    setTimeout(()=> btn.textContent = original, 2400);
+  });
+});
+</script>
+</body>
+</html>

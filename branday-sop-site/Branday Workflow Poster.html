@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branday — Asset Delivery Model (Poster) v3.2</title>
+<link rel="stylesheet" href="branday-sop.css">
+<style>
+  html,body{ background:#e9e4db; margin:0; height:100%; }
+  .viewport{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .stage{ width:1320px; height:900px; background:var(--color-light); position:relative; overflow:hidden;
+    box-shadow:var(--shadow-3); transform-origin:top center; border-radius:6px; }
+
+  /* Header band */
+  .hd{ background:var(--color-dark); color:var(--color-light); padding:26px 40px; display:flex; align-items:center;
+    justify-content:space-between; position:relative; overflow:hidden; }
+  .hd .orb{ position:absolute; right:120px; top:-130px; width:280px; height:280px; border-radius:50%; background:var(--gradient-orb); filter:blur(46px); opacity:.55; }
+  .hd-l{ position:relative; display:flex; align-items:center; gap:18px; }
+  .hd-l img{ height:34px; }
+  .hd-l .bar{ width:1px; height:40px; background:var(--hairline-on-dark); }
+  .hd-l .eyebrow{ color:var(--color-sunny); font-size:11px; }
+  .hd-l h1{ font-family:var(--font-sans); font-weight:700; font-size:30px; letter-spacing:-.01em; margin:2px 0 0; line-height:1; }
+  .hd-l .tag{ font-family:var(--font-cond); color:color-mix(in srgb,var(--color-light) 70%,transparent); font-size:13px; }
+  .hd-r{ position:relative; text-align:right; }
+  .hd-r .v{ display:inline-block; background:var(--color-sunny); color:#5e4500; font-family:var(--font-mono); font-weight:700;
+    font-size:13px; padding:4px 12px; border-radius:6px; }
+  .hd-r .m{ font-size:11px; color:color-mix(in srgb,var(--color-light) 62%,transparent); margin-top:7px; line-height:1.5; }
+
+  .body{ padding:22px 40px 18px; }
+  .row{ margin-bottom:14px; }
+  .row-lbl{ display:flex; align-items:center; gap:11px; margin-bottom:9px; }
+  .row-lbl .pl{ font-family:var(--font-sans); font-weight:700; font-size:13px; }
+  .row-lbl .line{ flex:1; height:2px; background:var(--gradient-spectrum-h); border-radius:2px; opacity:.85; }
+  .flow{ display:flex; align-items:stretch; gap:7px; }
+
+  .n{ position:relative; flex:1; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:2px; }
+  .n::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:12px 0 0 12px; background:var(--track-both); }
+  .n.std::before{ background:var(--track-std); } .n.dot::before{ background:var(--track-dot); }
+  .n .num{ font-family:var(--font-mono); font-size:10px; color:var(--fg-subtle); }
+  .n .t{ font-size:14px; font-weight:700; line-height:1.12; }
+  .n .o{ font-size:10.5px; color:var(--fg-muted); }
+  .n .sla{ margin-top:4px; font-size:10px; font-weight:700; color:#9c6a00; background:var(--surface-warm); border-radius:5px; padding:2px 6px; width:max-content; }
+  .n .g{ position:absolute; top:-8px; left:12px; font-size:8.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#fff;
+    background:var(--color-funsia); padding:2px 7px; border-radius:5px; white-space:nowrap; }
+  .n.gate{ padding-top:15px; }
+  .n.byp{ background:repeating-linear-gradient(135deg,#fff,#fff 7px,#f4efe6 7px,#f4efe6 14px); border-style:dashed; }
+  .n.byp .t,.n.byp .o{ color:var(--fg-subtle); }
+  .n.byp .bp{ position:absolute; top:-8px; left:12px; font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#fff; background:var(--color-grey-500); padding:2px 7px; border-radius:5px; }
+  .ar{ display:flex; align-items:center; color:var(--fg-subtle); flex-shrink:0; }
+  .ar svg{ width:18px; height:18px; }
+
+  .split{ display:grid; grid-template-columns:118px 1fr; gap:8px 14px; }
+  .ll{ display:flex; flex-direction:column; justify-content:center; gap:5px; }
+  .ll .h{ font-family:var(--font-cond); font-weight:700; font-size:13px; line-height:1.05; }
+  .ll .pill{ width:max-content; font-size:10px; padding:2px 8px; }
+  .laneS{ border-left:3px solid var(--track-std); padding-left:13px; }
+  .laneD{ border-left:3px solid var(--track-dot); padding-left:13px; }
+
+  .foot-row{ display:flex; gap:14px; margin-top:4px; }
+  .legend{ flex:1; border:1px solid var(--border); border-radius:12px; padding:11px 14px; background:#fff; }
+  .legend .lt{ font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:7px; }
+  .legend .items{ display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .lg{ display:flex; align-items:center; gap:7px; font-size:11px; color:var(--fg-muted); }
+  .lg .sw{ width:12px; height:12px; border-radius:3px; }
+  .esc{ flex:1; border:1px solid color-mix(in srgb,var(--color-funsia) 26%,transparent); background:color-mix(in srgb,var(--color-funsia) 5%,#fff); border-radius:12px; padding:11px 14px; }
+  .esc .lt{ font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--color-funsia); margin-bottom:7px; }
+  .esc .items{ display:flex; flex-wrap:wrap; gap:6px; }
+  .esc .chip{ font-size:10.5px; background:#fff; border:1px solid var(--border); border-radius:999px; padding:3px 9px; }
+
+  .ft{ position:absolute; left:0; right:0; bottom:0; background:var(--color-dark); color:color-mix(in srgb,var(--color-light) 64%,transparent);
+    font-size:11px; padding:10px 40px; display:flex; justify-content:space-between; gap:12px; }
+  .ft a,.ft b{ color:var(--color-sunny); font-weight:700; text-decoration:none; }
+
+  @media print{
+    @page{ size:1320px 900px; margin:0; }
+    html,body{ background:#fff; }
+    /* Force every color, gradient and image to print — renders the exact on-screen image
+       even when the browser's "Background graphics" option is left unchecked. */
+    *, *::before, *::after{
+      -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+      animation-delay:-99s !important; animation-duration:.001s !important;
+      animation-iteration-count:1 !important; animation-fill-mode:both !important;
+      animation-play-state:running !important; transition-duration:0s !important;
+    }
+    .viewport{ padding:0; display:block; }
+    .stage{ transform:none !important; box-shadow:none; border-radius:0; }
+    .pdf-btn{ display:none !important; }
+  }
+
+  .pdf-btn{ position:fixed; right:24px; bottom:24px; z-index:50; display:inline-flex; align-items:center; gap:9px;
+    font-family:var(--font-sans); font-size:15px; font-weight:700; letter-spacing:.01em; cursor:pointer;
+    background:var(--color-dark); color:var(--color-light); border:none; border-radius:999px; padding:13px 22px;
+    box-shadow:var(--shadow-3); transition:background var(--dur) var(--ease), transform 80ms var(--ease); }
+  .pdf-btn:hover{ background:#0c0c0c; }
+  .pdf-btn:active{ transform:scale(.98); }
+  .pdf-btn:focus-visible{ outline:2px solid var(--color-sunny); outline-offset:2px; }
+  .pdf-btn svg{ width:18px; height:18px; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+
+    <div class="hd">
+      <div class="orb"></div>
+      <div class="hd-l">
+        <img src="assets/logo-branday-white.svg" alt="branday">
+        <div class="bar"></div>
+        <div>
+          <div class="eyebrow">Standard operating procedure</div>
+          <h1>Asset delivery model</h1>
+          <div class="tag">make sparks happen</div>
+        </div>
+      </div>
+      <div class="hd-r">
+        <span class="v">v3.2 · 2026</span>
+        <div class="m">13 steps · dual track<br>Client request → copy → design → product review → production</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <!-- Phase 1 -->
+      <div class="row">
+        <div class="row-lbl"><span class="pill pill-both">Both tracks</span><span class="pl">Intake to design</span><span class="line"></span></div>
+        <div class="flow" id="f1"></div>
+      </div>
+
+      <!-- Split -->
+      <div class="row">
+        <div class="row-lbl"><span class="pl">After step 7 the track splits</span><span class="line"></span></div>
+        <div class="split">
+          <div class="ll"><span class="h">Standard<br>track</span><span class="pill pill-std">Web / technical</span></div>
+          <div class="laneS"><div class="flow" id="fS"></div></div>
+          <div class="ll"><span class="h">Design-only<br>track</span><span class="pill pill-dot">No web build</span></div>
+          <div class="laneD"><div class="flow" id="fD"></div></div>
+        </div>
+      </div>
+
+      <!-- Converge -->
+      <div class="row">
+        <div class="row-lbl"><span class="pill pill-both">Both tracks converge</span><span class="pl">Delivery & close</span><span class="line"></span></div>
+        <div class="flow" id="f3" style="max-width:600px"></div>
+      </div>
+
+      <!-- legend + escalation -->
+      <div class="foot-row">
+        <div class="legend">
+          <div class="lt">Legend</div>
+          <div class="items">
+            <div class="lg"><span class="sw" style="background:var(--color-dark)"></span>Process · both tracks</div>
+            <div class="lg"><span class="sw" style="background:var(--color-sunny)"></span>Standard track</div>
+            <div class="lg"><span class="sw" style="background:var(--color-ooorange)"></span>Design-only track</div>
+            <div class="lg"><span class="sw" style="background:var(--color-funsia)"></span>Mandatory / hard gate</div>
+            <div class="lg"><span class="sw" style="background:repeating-linear-gradient(135deg,#fff,#fff 3px,#ddd 3px,#ddd 6px);border:1px solid var(--border)"></span>Bypassed (design-only)</div>
+          </div>
+        </div>
+        <div class="esc">
+          <div class="lt">Escalation triggers</div>
+          <div class="items">
+            <span class="chip">3rd revision cycle</span><span class="chip">SLA breached</span>
+            <span class="chip">Client &gt; 3 days</span><span class="chip">WO refused &gt; 5 days</span><span class="chip">Scope change mid-task</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ft">
+      <span><a href="https://branday.com">branday.com</a></span>
+      <span>SOP v3.2 · 2026</span>
+    </div>
+
+  </div>
+</div>
+
+<script src="sop-data.js"></script>
+<script>
+(function(){
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const ar='<div class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>';
+  const tc=t=>t==="std"?"std":t==="dot"?"dot":"both";
+  const byId=i=>STEPS.find(s=>s.id===i);
+  const node=s=>'<div class="n '+tc(s.track)+(s.gate?" gate":"")+'">'
+    +(s.gate?'<span class="g">'+esc(s.gate.replace("★ ",""))+'</span>':'')
+    +'<span class="num">Step '+String(s.id).padStart(2,"0")+'</span>'
+    +'<span class="t">'+esc(s.title)+'</span>'
+    +'<span class="o">'+esc(s.owner.split(" — ")[0].split(" (")[0])+'</span>'
+    +(s.sla?'<span class="sla">'+esc(s.sla.v)+'</span>':'')+'</div>';
+  const join=a=>a.join(ar);
+  document.getElementById("f1").innerHTML=join([1,2,3,4,5,6,7].map(i=>node(byId(i))));
+  document.getElementById("fS").innerHTML=join([8,9,10,11].map(i=>node(byId(i))));
+  document.getElementById("fD").innerHTML=
+    '<div class="n byp"><span class="bp">Bypassed</span><span class="num">Step 08</span><span class="t">Product review</span><span class="o">Not on design-only</span></div>'
+    +ar+node(byId(9))
+    +ar+'<div class="n byp"><span class="bp">Bypassed</span><span class="num">Steps 10 & 11</span><span class="t">Production gate & build</span><span class="o">Not on design-only</span></div>';
+  document.getElementById("f3").innerHTML=join([12,13].map(i=>node(byId(i))));
+
+  // Scale stage to fit viewport (screen only)
+  const stage=document.getElementById("stage");
+  function fit(){
+    if(window.matchMedia("print").matches){ stage.style.transform="none"; return; }
+    const availW=window.innerWidth-48, availH=window.innerHeight-48;
+    const s=Math.min(availW/1320, availH/900, 1);
+    stage.style.transform="scale("+s+")";
+    stage.style.marginBottom=(900*(s-1))+"px";
+  }
+  window.addEventListener("resize",fit); fit();
+})();
+</script>
+<button class="pdf-btn" id="pdfBtn" type="button" aria-label="Save this page as PDF">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+  Save as PDF
+</button>
+<script>document.getElementById("pdfBtn").addEventListener("click",function(){ window.print(); });</script>
+</body>
+</html>

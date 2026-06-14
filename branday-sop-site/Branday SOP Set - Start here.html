@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branday — Asset Request SOP · Document set</title>
+<link rel="stylesheet" href="branday-sop.css">
+<template id="__bundler_thumbnail" data-bg-color="#1E1E1E">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#1E1E1E"/>
+    <circle cx="780" cy="300" r="240" fill="url(#g)"/>
+    <rect x="120" y="470" width="560" height="40" rx="20" fill="#FFC300"/>
+    <rect x="120" y="540" width="380" height="40" rx="20" fill="#FFFBF5" opacity="0.55"/>
+    <defs>
+      <radialGradient id="g" cx="45%" cy="45%" r="60%">
+        <stop offset="0%" stop-color="#FFE89A"/>
+        <stop offset="38%" stop-color="#FFC300"/>
+        <stop offset="74%" stop-color="#FF6A00"/>
+        <stop offset="100%" stop-color="#FF00E5"/>
+      </radialGradient>
+    </defs>
+  </svg>
+</template>
+<style>
+  html,body{ height:100%; }
+  body{ overflow:hidden; }
+
+  /* ── Tabbed shell ──────────────────────────────────────────── */
+  .shell{ display:flex; flex-direction:column; height:100vh; }
+
+  .tabstrip{ display:flex; align-items:flex-end; gap:3px; background:var(--color-dark); padding:9px 12px 0; flex-shrink:0;
+    overflow-x:auto; scrollbar-width:thin; }
+  .tabstrip::-webkit-scrollbar{ height:0; }
+  .strip-brand{ display:flex; align-items:center; gap:9px; padding:0 14px 9px; flex-shrink:0; }
+  .strip-brand img{ height:18px; display:block; }
+
+  .tab{ display:inline-flex; align-items:center; gap:9px; height:39px; padding:0 11px 0 15px; border:none; cursor:pointer;
+    background:color-mix(in srgb,var(--color-light) 9%,transparent); color:color-mix(in srgb,var(--color-light) 74%,transparent);
+    font-family:var(--font-sans); font-size:13.5px; font-weight:700; letter-spacing:.005em; border-radius:11px 11px 0 0;
+    white-space:nowrap; flex-shrink:0; max-width:230px;
+    transition:background var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .tab:hover{ background:color-mix(in srgb,var(--color-light) 15%,transparent); color:var(--color-light); }
+  .tab.active{ background:var(--bg); color:var(--fg); }
+  .tab .dot{ width:8px; height:8px; border-radius:50%; background:var(--color-sunny); flex-shrink:0; }
+  .tab .label{ overflow:hidden; text-overflow:ellipsis; }
+  .tab .close{ width:19px; height:19px; border-radius:50%; border:none; background:transparent; color:inherit; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1; flex-shrink:0; margin-left:1px;
+    transition:background var(--dur) var(--ease); }
+  .tab .close:hover{ background:color-mix(in srgb,var(--color-light) 28%,transparent); }
+  .tab.active .close:hover{ background:var(--border); }
+
+  .viewport{ flex:1; position:relative; background:var(--bg); overflow:hidden; }
+  .view{ position:absolute; inset:0; }
+  .view:not(.active){ display:none; }
+  .view-home{ overflow-y:auto; }
+  .view iframe{ width:100%; height:100%; border:0; display:block; }
+
+  /* ── Dashboard (home view) ─────────────────────────────────── */
+  .hero{ background:var(--color-dark); color:var(--color-light); padding:64px 40px 56px; position:relative; overflow:hidden; }
+  .hero .orb{ position:absolute; right:-80px; top:-120px; width:460px; height:460px; border-radius:50%; background:var(--gradient-orb); filter:blur(54px); opacity:.5; }
+  .hero-in{ position:relative; max-width:1080px; margin:0 auto; }
+  .hero img{ height:30px; margin-bottom:24px; }
+  .hero .eyebrow{ color:var(--color-sunny); }
+  .hero h1{ font-family:var(--font-sans); font-weight:700; font-size:clamp(40px,6vw,76px); line-height:.98; letter-spacing:var(--tracking-tight); margin:10px 0 16px; }
+  .hero p{ font-size:17px; color:color-mix(in srgb,var(--color-light) 80%,transparent); max-width:60ch; }
+  .hero .tag{ font-family:var(--font-cond); color:var(--color-sunny); font-size:15px; margin-top:18px; }
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:48px 40px 100px; }
+  .group{ margin-bottom:44px; }
+  .group-h{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .group-h .gt{ font-family:var(--font-sans); font-weight:700; font-size:20px; }
+  .group-h .badge{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 10px; border-radius:999px; }
+  .badge-int{ background:color-mix(in srgb,var(--color-dark) 9%,transparent); color:var(--color-dark); }
+  .badge-cli{ background:color-mix(in srgb,var(--color-ooorange) 16%,transparent); color:#9c4100; }
+  .group-h .line{ flex:1; height:2px; background:var(--gradient-spectrum-h); border-radius:2px; opacity:.85; }
+
+  .cards{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .card{ display:flex; flex-direction:column; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-1); cursor:pointer;
+    transition:border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .card:hover{ border-color:var(--border-strong); box-shadow:var(--shadow-2); }
+  .thumb{ height:120px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .thumb.dark{ background:var(--color-dark); } .thumb.light{ background:var(--surface-warm); }
+  .thumb .glow{ position:absolute; inset:0; background:var(--gradient-sunset); opacity:.5; }
+  .thumb .ico{ position:relative; display:flex; gap:5px; }
+  .thumb .ico i{ width:26px; height:34px; border-radius:5px; background:color-mix(in srgb,var(--color-light) 22%,transparent); display:block; }
+  .thumb.light .ico i{ background:#fff; border:1px solid var(--border); }
+  .thumb .ico i.s{ background:var(--color-sunny); } .thumb .ico i.o{ background:var(--color-ooorange); } .thumb .ico i.f{ background:var(--color-funsia); }
+  .card-b{ padding:18px 20px 20px; flex:1; display:flex; flex-direction:column; }
+  .card-b .ct{ font-size:18px; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:9px; }
+  .card-b .ct .star{ font-size:11px; font-weight:700; color:#5e4500; background:var(--color-sunny); padding:2px 8px; border-radius:999px; }
+  .card-b .cd{ font-size:13.5px; color:var(--fg-muted); line-height:1.5; margin-top:7px; flex:1; }
+  .card-b .meta{ display:flex; align-items:center; gap:10px; margin-top:14px; font-size:12px; color:var(--fg-subtle); }
+  .card-b .open{ margin-left:auto; font-weight:700; color:var(--color-ooorange); display:flex; align-items:center; gap:5px; }
+  .card-b .open svg{ width:15px; height:15px; }
+
+  footer{ max-width:1080px; margin:0 auto; padding:0 40px 60px; font-size:12.5px; color:var(--fg-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  footer a{ color:var(--color-ooorange); font-weight:700; text-decoration:none; }
+  @media (max-width:760px){ .cards{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <div class="tabstrip" id="tabstrip" role="tablist">
+    <div class="strip-brand"><img src="assets/logo-branday-white.svg" alt="branday"></div>
+    <button class="tab active" id="tab-home" role="tab" aria-selected="true" data-view="home">
+      <span class="dot"></span><span class="label">Start here</span>
+    </button>
+  </div>
+
+  <div class="viewport" id="viewport">
+
+    <div class="view view-home active" id="view-home" role="tabpanel">
+
+      <header class="hero">
+        <div class="orb"></div>
+        <div class="hero-in">
+          <img src="assets/logo-branday-white.svg" alt="branday">
+          <div class="eyebrow">Branday operations · v3.2 · 2026</div>
+          <h1>Asset request SOP</h1>
+          <p>One workflow from client request to production delivery, in five connected documents. The team-facing procedure, its visual map, a printable poster, and the client-facing model — all on one system.</p>
+          <div class="tag">make sparks happen</div>
+        </div>
+      </header>
+
+      <div class="wrap">
+
+        <div class="group">
+          <div class="group-h"><span class="gt">For the team</span><span class="badge badge-int">Internal</span><span class="line"></span></div>
+          <div class="cards">
+
+            <a class="card" href="Branday SOP - Playbook.html" data-title="SOP · Playbook" style="grid-column:1 / -1">
+              <div class="thumb light"><div class="glow"></div><div class="ico"><i></i><i class="s"></i><i></i></div></div>
+              <div class="card-b">
+                <div class="ct">The SOP · Playbook</div>
+                <div class="cd">The full procedure: 13 steps, two tracks, roles, SLAs, escalations, the Asana spec, an interactive checklist, and the fillable Creative Brief. Airy editorial layout.</div>
+                <div class="meta">Interactive document<span class="open">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></div>
+              </div>
+            </a>
+
+            <a class="card" href="Branday Workflow Flowchart.html" data-title="Workflow flowchart">
+              <div class="thumb dark"><div class="glow"></div><div class="ico"><i></i><i class="f"></i><i class="o"></i></div></div>
+              <div class="card-b">
+                <div class="ct">Workflow flowchart</div>
+                <div class="cd">The interactive dual-track diagram. Click any step for full detail; filter by track to see the standard or design-only path.</div>
+                <div class="meta">Interactive diagram<span class="open">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></div>
+              </div>
+            </a>
+
+            <a class="card" href="Branday Workflow Poster.html" data-title="Workflow poster">
+              <div class="thumb light"><div class="glow"></div><div class="ico"><i class="s"></i><i class="o"></i><i class="f"></i></div></div>
+              <div class="card-b">
+                <div class="ct">Workflow poster</div>
+                <div class="cd">A one-page, print-ready map of the whole flow. Built for a wall or a PDF — landscape, fits one sheet.</div>
+                <div class="meta">Print / PDF<span class="open">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></div>
+              </div>
+            </a>
+
+            <a class="card" href="Branday Creative Brief.html" data-title="Creative brief">
+              <div class="thumb dark"><div class="glow"></div><div class="ico"><i class="s"></i><i></i></div></div>
+              <div class="card-b">
+                <div class="ct">Creative brief <span class="star">Appendix A</span></div>
+                <div class="cd">The fillable two-part brief on its own: full creative brief plus brief confirmation. Saves as you type, takes reference links and a mood board, prints to PDF.</div>
+                <div class="meta">Fillable form<span class="open">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></div>
+              </div>
+            </a>
+
+            <a class="card" href="Branday Copy Templates.html" data-title="Copy templates">
+              <div class="thumb light"><div class="glow"></div><div class="ico"><i class="o"></i><i></i></div></div>
+              <div class="card-b">
+                <div class="ct">Copy templates <span class="star">Appendix B</span></div>
+                <div class="cd">The fillable Step 5 copy doc, one template per asset: social, video, web, email, branding, packaging. Saves as you type, has a client-approval block, prints to PDF or pastes into the Google Doc.</div>
+                <div class="meta">Fillable form<span class="open">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></div>
+              </div>
+            </a>
+
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-h"><span class="gt">For clients</span><span class="badge badge-cli">Client-facing</span><span class="line"></span></div>
+          <div class="cards">
+            <a class="card" href="Branday Client Delivery Model.html" data-title="How we work together" style="grid-column:1 / -1">
+              <div class="thumb dark"><div class="glow"></div><div class="ico"><i></i><i class="s"></i><i></i><i class="o"></i></div></div>
+              <div class="card-b">
+                <div class="ct">How we work together</div>
+                <div class="cd">The client-facing delivery model. The internal 13 steps distilled into 10 plain-language stages, with the approval gate and SLAs a client cares about. One-page, print-ready.</div>
+                <div class="meta">Print / PDF · share with clients<span class="open">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <footer>
+        <span>Branday Asset Request SOP · v3.2 · Owner: mateo.garcia@branday.com · Reviewed quarterly</span>
+        <a href="https://branday.com" target="_blank" rel="noopener">branday.com</a>
+      </footer>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const strip = document.getElementById("tabstrip");
+  const viewport = document.getElementById("viewport");
+  const homeTab = document.getElementById("tab-home");
+  const open = {}; // href -> { tab, view }
+
+  function activate(key){
+    document.querySelectorAll(".tab").forEach(t=> {
+      const on = t.dataset.view === key;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".view").forEach(v=> v.classList.toggle("active", v.dataset.key === key || (key==="home" && v.id==="view-home")));
+  }
+
+  function keyFor(href){ return "doc:" + href; }
+
+  function openDoc(href, title){
+    const key = keyFor(href);
+    if(open[key]){ activate(key); return; }
+
+    // tab button
+    const tab = document.createElement("button");
+    tab.className = "tab";
+    tab.setAttribute("role","tab");
+    tab.dataset.view = key;
+    tab.innerHTML = '<span class="dot"></span><span class="label"></span>'
+      + '<span class="close" role="button" aria-label="Close tab">&times;</span>';
+    tab.querySelector(".label").textContent = title;
+    tab.addEventListener("click", e=>{ if(e.target.closest(".close")) return; activate(key); });
+    tab.querySelector(".close").addEventListener("click", e=>{ e.stopPropagation(); closeDoc(key); });
+    strip.appendChild(tab);
+
+    // view + iframe
+    const view = document.createElement("div");
+    view.className = "view";
+    view.dataset.key = key;
+    view.setAttribute("role","tabpanel");
+    const frame = document.createElement("iframe");
+    frame.src = href;
+    frame.title = title;
+    view.appendChild(frame);
+    viewport.appendChild(view);
+
+    open[key] = { tab, view };
+    activate(key);
+  }
+
+  function closeDoc(key){
+    const o = open[key];
+    if(!o) return;
+    const wasActive = o.tab.classList.contains("active");
+    o.tab.remove();
+    o.view.remove();
+    delete open[key];
+    if(wasActive){
+      const keys = Object.keys(open);
+      activate(keys.length ? keys[keys.length-1] : "home");
+    }
+  }
+
+  homeTab.addEventListener("click", ()=> activate("home"));
+
+  document.querySelectorAll(".card").forEach(card=>{
+    card.addEventListener("click", e=>{
+      e.preventDefault();
+      openDoc(card.getAttribute("href"), card.dataset.title || card.querySelector(".ct").textContent.trim());
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
